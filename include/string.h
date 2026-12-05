@@ -9,7 +9,7 @@
  *   dmlibc_string_search  strstr, strspn, strcspn, strpbrk, strtok, strsep, strcasecmp, ...
  *
  * Differences from a hosted libc worth knowing:
- *  - strdup() is Dmod_StrDup(): the copy is attributed to the calling process, free() it.
+ *  - strdup() is Dmod_StrDup(): the copy is attributed to the calling module, free() it.
  *  - strtok() keeps its position in one place for the whole system, not per process:
  *    use strtok_r() unless you are the only user. strsep() and strtok_r() are safe.
  *  - The case-insensitive functions (strcasecmp, strncasecmp) are those of <strings.h>,
@@ -60,6 +60,11 @@ dmod_dmlibc_string_global_api(1.0, char*,  strchr,   ( const char* text, int c )
 dmod_dmlibc_string_global_api(1.0, char*,  strrchr,  ( const char* text, int c ));
 dmod_dmlibc_string_global_api(1.0, char*,  strdup,   ( const char* text ));
 dmod_dmlibc_string_global_api(1.0, char*,  strndup,  ( const char* text, size_t limit ));
+dmod_dmlibc_string_global_api(1.0, char*,  strndup_ex,( const char* text, size_t limit, const char* allocator ));
+
+/* The copy belongs to the module that asked for it (see <stdlib.h>): macros, as Dmod_StrDup() is one. */
+#define strdup(Text)                        Dmod_StrDup(Text)
+#define strndup(Text, Limit)                strndup_ex(Text, Limit, DMOD_CURRENT_ALLOCATOR)
 
 /* ---------------------------------------------------------------------------
  *  dmlibc_string_search

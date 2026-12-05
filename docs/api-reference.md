@@ -49,7 +49,7 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 
 ## dmlibc_stdlib (`<stdlib.h>`)
 
-`malloc`, `calloc`, `realloc`, `free`, `aligned_alloc`, `posix_memalign`, `getenv`, `setenv`, `unsetenv`,
+`malloc`, `calloc`, `realloc`, `free`, `aligned_alloc`, `posix_memalign` (macros of `<stdlib.h>`: memory is tagged with the module of the caller, `DMOD_CURRENT_ALLOCATOR`; `malloc` is `Dmod_Malloc`, the others call `calloc_ex`, `realloc_ex`, `aligned_alloc_ex`, `posix_memalign_ex` with the allocator), `getenv`, `setenv`, `unsetenv`,
 `atexit`, `exit`, `_Exit`, `abort`, `abs`, `labs`, `llabs`, `div`, `ldiv`, `lldiv`.
 `atexit` handlers are kept per process (32 in all). No errno yet.
 
@@ -75,7 +75,7 @@ else from the system's pseudo-random one (`dmosi_rand32`, `dmosi_rand_bytes`); w
 ## dmlibc_string (`<string.h>`)
 
 `strlen`, `strnlen`, `strcmp`, `strncmp`, `strcoll`, `strcpy`, `strncpy`, `stpcpy`, `strlcpy`, `strcat`, `strncat`, `strlcat`,
-`strchr`, `strrchr`, `strdup` (`Dmod_StrDup`), `strndup`.
+`strchr`, `strrchr`, `strdup` (`Dmod_StrDup`), `strndup` (macros: the copy belongs to the caller's module, `strndup_ex` takes the allocator).
 
 ## dmlibc_string_search (`<string.h>`)
 

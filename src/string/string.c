@@ -157,19 +157,19 @@ char* strrchr ( const char* text, int c )
     }
 }
 
-char* strdup ( const char* text )
+char* (strdup) ( const char* text )
 {
-    return text != NULL ? dmlibc_strdup(text) : NULL;
+    return text != NULL ? Dmod_StrDupEx(text, DMLIBC_ALLOCATOR) : NULL;
 }
 
-char* strndup ( const char* text, size_t limit )
+char* strndup_ex ( const char* text, size_t limit, const char* allocator )
 {
     if (text == NULL)
     {
         return NULL;
     }
     size_t length = strnlen(text, limit);
-    char* copy = dmlibc_malloc(length + 1);
+    char* copy = Dmod_MallocEx(length + 1, allocator);
     if (copy != NULL)
     {
         for (size_t i = 0; i < length; i++)
@@ -179,4 +179,9 @@ char* strndup ( const char* text, size_t limit )
         copy[length] = '\0';
     }
     return copy;
+}
+
+char* (strndup) ( const char* text, size_t limit )
+{
+    return strndup_ex(text, limit, DMLIBC_ALLOCATOR);
 }
