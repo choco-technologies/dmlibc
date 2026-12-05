@@ -72,8 +72,8 @@ set(DMOD_DIF_IMPLS          )
 #   and can be used in the same way after the creation
 #   (for example, to link libraries)
 #
+# The base module: no code, carries the headers of all the groups.
 dmod_add_library(${DMOD_MODULE_NAME} ${DMOD_MODULE_VERSION}
-    # List of source files - can include C and C++ files
     src/dmlibc.c
 )
 
@@ -81,13 +81,15 @@ target_include_directories(${DMOD_MODULE_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+# Every group's <group>_defs.h is generated in build/src; an application that
+# links the base module sees them all.
 target_include_directories(${DMOD_MODULE_NAME}_if INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_BINARY_DIR}/src
 )
 
-# To depend on another module's headers, use:
-#   dmod_link_modules(${DMOD_MODULE_NAME}
-#       other_module@1.0
-#   )
+# The groups. They are separate modules with their own packages.
+add_subdirectory(src)
+
 enable_testing()
 add_subdirectory(tests)

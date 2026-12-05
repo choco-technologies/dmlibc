@@ -1,0 +1,30 @@
+# ======================================================================
+#   dmlibc groups
+#
+#   Every group is a module of its own (a few kB), built from the sources
+#   listed here. A group's functions are exported under their plain libc names.
+#   All groups share this directory, so all <group>_defs.h land in one place.
+# ======================================================================
+
+function(dmlibc_group name)
+    set(DMOD_MODULE_NAME    ${name})
+    set(DMOD_AUTHOR_NAME    "Patryk Kubiak")
+    set(DMOD_STACK_SIZE     1024)
+    set(DMOD_DMR_PATH       ${CMAKE_SOURCE_DIR}/dmlibc_group.dmr)
+    set(DMOD_MAL_IMPLS)
+    set(DMOD_DIF_IMPLS)
+
+    dmod_add_library(${name} ${DMOD_MODULE_VERSION} ${ARGN} ${CMAKE_CURRENT_SOURCE_DIR}/group.c)
+
+    target_include_directories(${name} BEFORE PRIVATE
+        ${CMAKE_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/stdio
+    )
+    target_include_directories(${name}_if INTERFACE
+        ${CMAKE_SOURCE_DIR}/include
+    )
+endfunction()
+
+dmlibc_group(dmlibc_stdio       stdio/stream.c)
+dmlibc_group(dmlibc_stdio_fmt   stdio/fmt.c)
+dmlibc_group(dmlibc_stdio_scan  stdio/scan.c)

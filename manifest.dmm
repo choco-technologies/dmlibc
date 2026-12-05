@@ -1,5 +1,8 @@
 # Include dynamically generated versions list from latest release
 $include https://github.com/choco-technologies/dmlibc/releases/download/vlatest/versions.dmm
 
-# Module entry with version placeholder - expanded by $version-available
+# Module entries with version placeholder - expanded by $version-available. dmlibc is the base module (all the headers); the groups are modules of their own.
 dmlibc https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc-v<version>-<arch_name>.zip
+dmlibc_stdio https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdio-v<version>-<arch_name>.zip
+dmlibc_stdio_fmt https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdio_fmt-v<version>-<arch_name>.zip
+dmlibc_stdio_scan https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdio_scan-v<version>-<arch_name>.zip

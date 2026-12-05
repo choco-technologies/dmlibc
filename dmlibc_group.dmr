@@ -1,0 +1,13 @@
+# DMOD Resource File for a dmlibc group module
+# (used by dmlibc_stdio, dmlibc_stdio_fmt, ...; ${module} is the group's name)
+
+dmf=./${module}.dmf => ${destination}/${module}.dmf [origin=${dmf_dir}/${module}.dmf]
+dmfc=./${module}.dmfc => ${destination}/${module}.dmfc [origin=${build_dir}/dmfc/${module}.dmfc]
+dmd=./${module}.dmd => ${destination}/${module}.dmd [origin=${dmf_dir}/${module}.dmd]
+version=./${module}_version.txt => ${destination}/${module}_version.txt [origin=${dmf_dir}/${module}_version.txt]
+
+# The generated header of the group; the public headers come with the dmlibc module.
+inc=./include => ${destination}/${module}/include [origin=${build_dir}/src/${module}_defs.h]
+
+license=./LICENSE => ${destination}/${module}/LICENSE [origin=${repo_dir}/LICENSE]
+dmr=./${module}.dmr => ${destination}/${module}/${module}.dmr [origin=${repo_dir}/dmlibc_group.dmr]

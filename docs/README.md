@@ -9,7 +9,7 @@ Welcome to the dmlibc module documentation.
 ## Quick Reference
 
 ```c
-#include "dmlibc.h"
+#include <stdio.h>
 ```
 
 View documentation using `dmf-man`:
