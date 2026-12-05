@@ -96,6 +96,12 @@ the module named by the `DMOD_SHELL` environment variable, the one the console s
 The result is a wait status: `WEXITSTATUS()` is the exit code, and a failure of the shell or of its start is 1.
 `-1` with `ENOENT` when `DMOD_SHELL` is not set; `system(NULL)` says whether it is. Streams are the caller's.
 
+## dmlibc_ctype (`<ctype.h>`)
+
+`isalnum`, `isalpha`, `isblank`, `iscntrl`, `isdigit`, `isgraph`, `islower`, `isprint`, `ispunct`, `isspace`, `isupper`, `isxdigit`,
+`isascii`, `tolower`, `toupper`, `toascii`: the "C" locale, ASCII only (a character above 127 is in no class and converts to itself).
+They are functions, not macros of a table: newlib's `<ctype.h>` reads `_ctype_`, which a module does not have.
+
 ## dmlibc_string_mem (`<string.h>`)
 
 `memchr`, `memrchr`.

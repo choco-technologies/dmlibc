@@ -62,6 +62,8 @@ dmod_link_modules(dmlibc_stdlib_algo dmosi)
 dmlibc_group(dmlibc_stdlib_system stdlib/system.c)
 dmod_link_modules(dmlibc_stdlib_system dmosi)
 
+dmlibc_group(dmlibc_ctype         ctype/ctype.c)
+
 dmlibc_group(dmlibc_string_mem    string/mem.c)
 dmlibc_group(dmlibc_string        string/string.c)
 dmlibc_group(dmlibc_string_search string/search.c)
