@@ -17,8 +17,8 @@
  *    when that process calls exit(). abort() is exit(134).
  *  - Memory is the SAL's, tagged for the calling process, so what a process leaves is
  *    reclaimed with it. aligned_alloc() and posix_memalign() memory is freed with free().
- *  - rand() draws from the system's generator (dmosi_rand32(), seeded by the platform; not
- *    for keys or tokens). srand() switches it to a repeatable xorshift32 sequence from that
+ *  - rand() and arc4random() draw from the hardware generator when the board has one (the
+ *    /dev/rng device of dmrng) and from the system's pseudo-random one (dmosi_rand32()) when not. srand() switches it to a repeatable xorshift32 sequence from that
  *    seed; this state is one for the whole system, not one per process. rand_r() is always
  *    the repeatable one.
  *  - strtod() and friends do not parse hexadecimal floats and are good to a few ulp, not
@@ -106,7 +106,8 @@ dmod_dmlibc_stdlib_algo_global_api(1.0, int,   rand_r,  ( unsigned* seed ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, long,  random,  ( void ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, void,  srandom, ( unsigned seed ));
 
-/* The system's generator (dmosi). Like rand() without srand(): pseudo-random, not for keys or tokens. */
+/* The same source as rand() without srand(). Only as good as that source: with no hardware generator
+ * on the board it is pseudo-random and not for keys or tokens. */
 dmod_dmlibc_stdlib_algo_global_api(1.0, uint32_t, arc4random,         ( void ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, void,     arc4random_buf,     ( void* buffer, size_t size ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, uint32_t, arc4random_uniform, ( uint32_t upper_bound ));

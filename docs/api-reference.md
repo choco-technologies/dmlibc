@@ -64,4 +64,6 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 ## dmlibc_stdlib_algo (`<stdlib.h>`)
 
 `rand`, `srand`, `random`, `srandom`, `rand_r`, `arc4random`, `arc4random_buf`, `arc4random_uniform`, `qsort` (heapsort), `bsearch`.
-The numbers are the system's (`dmosi_rand32`, `dmosi_rand_bytes`); `srand()` switches `rand()` to a repeatable xorshift32 sequence, `rand_r()` is always that one. Not for keys or tokens.
+The numbers come from the hardware generator when there is one (`/dev/rng` of dmrng, name set by `DMLIBC_RANDOM_DEVICE`),
+else from the system's pseudo-random one (`dmosi_rand32`, `dmosi_rand_bytes`); without a hardware generator not for keys or tokens.
+`srand()` switches `rand()` to a repeatable xorshift32 sequence, `rand_r()` is always that one.

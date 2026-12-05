@@ -35,7 +35,7 @@ then lists just `dmlibc_stdio_fmt` (and what that one needs).
 | `dmlibc_stdlib` | `stdlib.h` | `malloc` family, `getenv`/`setenv`, `exit`/`atexit`/`abort`, `abs`, `div` (SAL heap and env, `Dmod_Exit`) | 3.5 kB |
 | `dmlibc_stdlib_conv` | `stdlib.h` | `atoi`, `strtol`, `strtoul`, `strtoll`, `strtoull` | 2.6 kB |
 | `dmlibc_stdlib_float` | `stdlib.h` | `atof`, `strtod`, `strtof`, `strtold` | 3.9 kB |
-| `dmlibc_stdlib_algo` | `stdlib.h` | `rand`/`srand`/`arc4random` (the system's generator, dmosi), `qsort`, `bsearch` | 1.4 kB |
+| `dmlibc_stdlib_algo` | `stdlib.h` | `rand`/`srand`/`arc4random` (`/dev/rng` when there is one, else dmosi), `qsort`, `bsearch` | 1.4 kB |
 
 Nothing is re-implemented: a `FILE*` is the DMOD file handle, the modules give SAL and dmvfs (`feof`, `ferror`, `fflush`) the names of libc. `dmlibc_stdio` needs `dmvfs`, which is a system module, so `dmod_loader` on x86 cannot run it; the smoke test covers `fmt` and `scan`.
 
