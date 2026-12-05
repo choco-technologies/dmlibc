@@ -58,9 +58,9 @@ dmod_dmlibc_string_global_api(1.0, char*,  strncat,  ( char* destination, const 
 dmod_dmlibc_string_global_api(1.0, size_t, strlcat,  ( char* destination, const char* source, size_t size ));
 dmod_dmlibc_string_global_api(1.0, char*,  strchr,   ( const char* text, int c ));
 dmod_dmlibc_string_global_api(1.0, char*,  strrchr,  ( const char* text, int c ));
-/* The copy belongs to the module that asked for it (see <stdlib.h>): the allocator is the last argument. */
-dmod_dmlibc_string_global_api(1.0, char*,  _strdup,  ( const char* text, const char* allocator ));
-dmod_dmlibc_string_global_api(1.0, char*,  _strndup, ( const char* text, size_t limit, const char* allocator ));
+/* The copy belongs to the module that asked for it (see <stdlib.h>): the allocator is the last argument, an opaque const void*. */
+dmod_dmlibc_string_global_api(1.0, char*,  _strdup,  ( const char* text, const void* allocator ));
+dmod_dmlibc_string_global_api(1.0, char*,  _strndup, ( const char* text, size_t limit, const void* allocator ));
 
 #define strdup(Text)                        _strdup(Text, DMOD_CURRENT_ALLOCATOR)
 #define strndup(Text, Limit)                _strndup(Text, Limit, DMOD_CURRENT_ALLOCATOR)

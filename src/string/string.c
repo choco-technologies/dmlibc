@@ -156,12 +156,12 @@ char* strrchr ( const char* text, int c )
     }
 }
 
-char* _strdup ( const char* text, const char* allocator )
+char* _strdup ( const char* text, const void* allocator )
 {
     return text != NULL ? Dmod_StrDupEx(text, allocator) : NULL;
 }
 
-char* _strndup ( const char* text, size_t limit, const char* allocator )
+char* _strndup ( const char* text, size_t limit, const void* allocator )
 {
     if (text == NULL)
     {
