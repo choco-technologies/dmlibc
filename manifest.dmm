@@ -1,0 +1,5 @@
+# Include dynamically generated versions list from latest release
+$include https://github.com/choco-technologies/dmlibc/releases/download/vlatest/versions.dmm
+
+# Module entry with version placeholder - expanded by $version-available
+dmlibc https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc-v<version>-<arch_name>.zip
