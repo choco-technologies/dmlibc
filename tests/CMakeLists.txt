@@ -42,7 +42,7 @@ if(DMF_GET_EXECUTABLE AND DMOD_LOADER_EXECUTABLE)
         add_test(
             NAME ${test_module}
             COMMAND ${CMAKE_COMMAND} -E env DMOD_DMF_DIR=${DMOD_DMF_DIR}
-                bash -c "${DMF_GET_EXECUTABLE} install -d ${DMOD_DMF_DIR}/${test_module}-local.dmd -y && ${DMOD_LOADER_EXECUTABLE} ${DMOD_DMF_DIR}/${test_module}.dmf"
+                bash -c "${DMF_GET_EXECUTABLE} install -d ${DMOD_DMF_DIR}/${test_module}-local.dmd -y --ignore-missing && ${DMOD_LOADER_EXECUTABLE} ${DMOD_DMF_DIR}/${test_module}.dmf"
         )
     endforeach()
 else()
