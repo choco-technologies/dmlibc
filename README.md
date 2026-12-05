@@ -36,6 +36,7 @@ then lists just `dmlibc_stdio_fmt` (and what that one needs).
 | `dmlibc_stdlib_conv` | `stdlib.h` | `atoi`, `strtol`, `strtoul`, `strtoll`, `strtoull` | 2.6 kB |
 | `dmlibc_stdlib_float` | `stdlib.h` | `atof`, `strtod`, `strtof`, `strtold` | 3.9 kB |
 | `dmlibc_stdlib_algo` | `stdlib.h` | `rand`/`srand`/`arc4random` (`/dev/rng` when there is one, else dmosi), `qsort`, `bsearch` | 1.4 kB |
+| `dmlibc_ctype` | `ctype.h` | `isalpha`, `isdigit`, `isspace`, `tolower`, `toupper` and the rest, the "C" locale, ASCII | 1.4 kB |
 | `dmlibc_string_mem` | `string.h` | `memchr`, `memrchr` | 0.6 kB |
 | `dmlibc_string` | `string.h` | `strnlen`, `strcoll`, `stpcpy`, `strlcpy`, `strlcat`, `strdup`, `strndup` | 2.4 kB |
 | `dmlibc_string_search` | `string.h` | `strstr`, `strspn`, `strcspn`, `strpbrk`, `strtok(_r)`, `strsep`, `strcasecmp` | 2.7 kB |

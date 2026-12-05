@@ -72,6 +72,12 @@ else from the system's pseudo-random one (`dmosi_rand32`, `dmosi_rand_bytes`); w
 `memcpy`, `memmove`, `memset`, `memcmp`, `strlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `strcat`, `strncat`, `strchr` and `strrchr`
 are not provided by dmlibc: they are dmod's (`string.c` of dmod is linked into every module). The groups hold what dmod lacks.
 
+## dmlibc_ctype (`<ctype.h>`)
+
+`isalnum`, `isalpha`, `isblank`, `iscntrl`, `isdigit`, `isgraph`, `islower`, `isprint`, `ispunct`, `isspace`, `isupper`, `isxdigit`,
+`isascii`, `tolower`, `toupper`, `toascii`: the "C" locale, ASCII only (a character above 127 is in no class and converts to itself).
+They are functions, not macros of a table: newlib's `<ctype.h>` reads `_ctype_`, which a module does not have.
+
 ## dmlibc_string_mem (`<string.h>`)
 
 `memchr`, `memrchr`.

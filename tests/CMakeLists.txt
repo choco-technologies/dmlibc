@@ -26,6 +26,9 @@ dmlibc_test(test_dmlibc_pthread
 dmlibc_test(test_dmlibc_time
     SOURCES time_test.c
     GROUPS  dmlibc dmlibc_time dmlibc_time_fmt)
+dmlibc_test(test_dmlibc_ctype
+    SOURCES ctype_test.c
+    GROUPS  dmlibc dmlibc_ctype)
 dmlibc_test(test_dmlibc_string
     SOURCES string_test.c
     GROUPS  dmlibc dmlibc_stdlib dmlibc_string_mem dmlibc_string dmlibc_string_search)
