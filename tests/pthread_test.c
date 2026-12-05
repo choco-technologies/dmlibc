@@ -1,6 +1,7 @@
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod_test.h"
 #include "pthread.h"
+#include "errno.h"
 
 static pthread_mutex_t g_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t  g_cond = PTHREAD_COND_INITIALIZER;
@@ -50,6 +51,26 @@ DMOD_TEST_STEP(threads_share_a_mutex_and_return_values)
         DMOD_TEST_EXPECT_TRUE(result == &tokens[i]);
     }
     DMOD_TEST_EXPECT_EQ(g_counter, 3000);
+}
+
+static void* errno_in_thread(void* arg)
+{
+    int* seen = arg;
+    *seen = errno;                  /* a thread starts with 0 */
+    errno = ERANGE;
+    return NULL;
+}
+
+DMOD_TEST_STEP(errno_belongs_to_the_thread)
+{
+    int seen = -1;
+    pthread_t thread;
+    errno = EINVAL;
+    DMOD_TEST_EXPECT_EQ(pthread_create(&thread, NULL, errno_in_thread, &seen), 0);
+    DMOD_TEST_EXPECT_EQ(pthread_join(thread, NULL), 0);
+    DMOD_TEST_EXPECT_EQ(seen, 0);
+    DMOD_TEST_EXPECT_EQ(errno, EINVAL);     /* what the other thread set did not reach this one */
+    errno = 0;
 }
 
 DMOD_TEST_STEP(condition_variable_wakes_the_waiter)

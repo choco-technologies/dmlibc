@@ -51,8 +51,8 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 
 `errno` (a macro: `(*__dmlibc_errno())`), `strerror`, `strerror_r` (the XSI one), `perror`.
 The error numbers are those of the platform's own `<errno.h>` (newlib, glibc): what dmod and dmosi return as `-ENOENT`.
-errno is one cell per process, not per thread (dmosi has no thread-specific data), created at the first use and freed
-when the process ends; code outside any process shares one. A call that succeeds does not change it.
+errno is the error number of the calling thread, kept by dmosi (`dmosi_thread_get_errno_ptr`): every thread has its own, 0 at the start.
+A call that succeeds does not change it.
 
 ## dmlibc_posix (`<sys/stat.h>`, `<dirent.h>`, `<unistd.h>`)
 
