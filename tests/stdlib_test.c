@@ -72,6 +72,29 @@ DMOD_TEST_STEP(sort_and_search)
     DMOD_TEST_EXPECT_TRUE(bsearch(&key, values, 8, sizeof(values[0]), compare_ints) == NULL);
 }
 
+DMOD_TEST_STEP(system_random_numbers_vary)
+{
+    /* Without srand() the numbers are the system's: eight equal ones in a row would mean it is stuck. */
+    int first = rand();
+    bool varies = false;
+    for (int i = 0; i < 8; i++)
+    {
+        varies = varies || rand() != first;
+    }
+    DMOD_TEST_EXPECT_TRUE(varies);
+    DMOD_TEST_EXPECT_TRUE(first >= 0);
+    DMOD_TEST_EXPECT_TRUE(arc4random_uniform(10) < 10);
+    DMOD_TEST_EXPECT_EQ(arc4random_uniform(1), 0);
+    uint8_t bytes[32] = { 0 };
+    arc4random_buf(bytes, sizeof(bytes));
+    uint8_t all = 0;
+    for (size_t i = 0; i < sizeof(bytes); i++)
+    {
+        all |= bytes[i];
+    }
+    DMOD_TEST_EXPECT_TRUE(all != 0);
+}
+
 DMOD_TEST_STEP(rand_is_repeatable_and_in_range)
 {
     srand(42);

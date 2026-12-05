@@ -35,7 +35,7 @@ then lists just `dmlibc_stdio_fmt` (and what that one needs).
 | `dmlibc_stdlib` | `stdlib.h` | `malloc` family, `getenv`/`setenv`, `exit`/`atexit`/`abort`, `abs`, `div` (SAL heap and env, `Dmod_Exit`) | 3.5 kB |
 | `dmlibc_stdlib_conv` | `stdlib.h` | `atoi`, `strtol`, `strtoul`, `strtoll`, `strtoull` | 2.6 kB |
 | `dmlibc_stdlib_float` | `stdlib.h` | `atof`, `strtod`, `strtof`, `strtold` | 3.9 kB |
-| `dmlibc_stdlib_algo` | `stdlib.h` | `rand`/`srand`, `qsort`, `bsearch` | 1.2 kB |
+| `dmlibc_stdlib_algo` | `stdlib.h` | `rand`/`srand`/`arc4random` (`/dev/rng` when there is one, else dmosi), `qsort`, `bsearch` | 1.4 kB |
 | `dmlibc_string_mem` | `string.h` | `memcpy`, `memmove`, `memset`, `memcmp`, `memchr`, `memrchr` | 1.0 kB |
 | `dmlibc_string` | `string.h` | `strlen`, `strcmp`, `strcpy`, `strcat`, `strchr`, `strdup`, `strlcpy`, ... | 2.1 kB |
 | `dmlibc_string_search` | `string.h` | `strstr`, `strspn`, `strcspn`, `strpbrk`, `strtok(_r)`, `strsep`, `strcasecmp` | 1.7 kB |

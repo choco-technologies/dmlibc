@@ -3,14 +3,107 @@
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
+#include "dmosi.h"
 #include "stdlib.h"
 
 /* ---------------------------------------------------------------------------
- *  rand: xorshift32 (the generator is a 32-bit word: Cortex-M has no 64-bit atomics).
- *  One state for the whole system; srand(1) is the start, as the standard has it.
+ *  The source of the numbers
+ *
+ *  The hardware generator when the board has one (dmrng: the /dev/rng device), else the
+ *  system's pseudo-random generator (dmosi_rand32 / dmosi_rand_bytes). The device is opened
+ *  for each read - a file handle belongs to the process that opened it - so the words are
+ *  fetched a pool at a time. A device that cannot be read is left alone for a while.
  * ------------------------------------------------------------------------- */
 
-static uint32_t g_state = 1;
+#ifndef DMLIBC_RANDOM_DEVICE
+#define DMLIBC_RANDOM_DEVICE    "/dev/rng"
+#endif
+#define POOL_WORDS              8
+#define RETRY_AFTER             256     /* numbers drawn from dmosi before the device is tried again */
+
+static uint32_t g_pool[POOL_WORDS];
+static int g_pool_count = 0;
+static int g_device_wait = 0;
+static int g_lock = 0;
+
+static void lock(void)
+{
+    while (__atomic_exchange_n(&g_lock, 1, __ATOMIC_ACQUIRE) != 0)
+    {
+        Dmod_ThreadSleep(1);
+    }
+}
+
+static void unlock(void)
+{
+    __atomic_store_n(&g_lock, 0, __ATOMIC_RELEASE);
+}
+
+static bool device_read(void* buffer, size_t size)
+{
+    void* device = Dmod_FileOpen(DMLIBC_RANDOM_DEVICE, "r");
+    if (device == NULL)
+    {
+        return false;
+    }
+    size_t got = Dmod_FileRead(buffer, 1, size, device);
+    Dmod_FileClose(device);
+    return got == size;
+}
+
+static uint32_t entropy32(void)
+{
+    uint32_t value;
+    lock();
+    if (g_pool_count == 0 && g_device_wait == 0 && !device_read(g_pool, sizeof(g_pool)))
+    {
+        g_device_wait = RETRY_AFTER;
+    }
+    else if (g_pool_count == 0 && g_device_wait == 0)
+    {
+        g_pool_count = POOL_WORDS;
+    }
+    if (g_pool_count > 0)
+    {
+        value = g_pool[--g_pool_count];
+        g_pool[g_pool_count] = 0;
+    }
+    else
+    {
+        value = dmosi_rand32();
+        if (g_device_wait > 0)
+        {
+            g_device_wait--;
+        }
+    }
+    unlock();
+    return value;
+}
+
+static void entropy_bytes(void* buffer, size_t size)
+{
+    lock();
+    bool from_device = g_device_wait == 0 && device_read(buffer, size);
+    if (!from_device && g_device_wait == 0)
+    {
+        g_device_wait = RETRY_AFTER;
+    }
+    unlock();
+    if (!from_device)
+    {
+        dmosi_rand_bytes(buffer, size);
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ *  rand
+ *
+ *  The numbers come from the entropy source above, unless the program asks for a repeatable sequence with srand(): then rand() is a
+ *  xorshift32 started from that seed, as the standard has it. One state for the whole system.
+ * ------------------------------------------------------------------------- */
+
+static uint32_t g_state = 0;
+static int g_seeded = 0;
 
 static uint32_t step(uint32_t x)
 {
@@ -24,17 +117,32 @@ void srand ( unsigned seed )
 {
     /* Zero is the one state xorshift never leaves. */
     __atomic_store_n(&g_state, seed != 0 ? seed : 0x9e3779b9u, __ATOMIC_RELAXED);
+    __atomic_store_n(&g_seeded, 1, __ATOMIC_RELEASE);
 }
 
 int rand ( void )
 {
+    if (__atomic_load_n(&g_seeded, __ATOMIC_ACQUIRE) == 0)
+    {
+        return (int)(entropy32() >> 1);          /* 31 bits: 0..RAND_MAX */
+    }
     uint32_t state = __atomic_load_n(&g_state, __ATOMIC_RELAXED);
     uint32_t next;
     do
     {
         next = step(state);
     } while (!__atomic_compare_exchange_n(&g_state, &state, next, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED));
-    return (int)(next >> 1);        /* 31 bits: 0..RAND_MAX */
+    return (int)(next >> 1);
+}
+
+long random ( void )
+{
+    return rand();
+}
+
+void srandom ( unsigned seed )
+{
+    srand(seed);
 }
 
 int rand_r ( unsigned* seed )
@@ -46,6 +154,35 @@ int rand_r ( unsigned* seed )
     uint32_t next = step(*seed != 0 ? *seed : 0x9e3779b9u);
     *seed = next;
     return (int)(next >> 1);
+}
+
+uint32_t arc4random ( void )
+{
+    return entropy32();
+}
+
+void arc4random_buf ( void* buffer, size_t size )
+{
+    if (buffer != NULL)
+    {
+        entropy_bytes(buffer, size);
+    }
+}
+
+uint32_t arc4random_uniform ( uint32_t upper_bound )
+{
+    if (upper_bound < 2)
+    {
+        return 0;
+    }
+    /* Throw away the values below 2^32 mod bound, so that every result is equally likely. */
+    uint32_t minimum = (uint32_t)(0u - upper_bound) % upper_bound;
+    uint32_t value = entropy32();
+    while (value < minimum)
+    {
+        value = entropy32();
+    }
+    return value % upper_bound;
 }
 
 /* ---------------------------------------------------------------------------
