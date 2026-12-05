@@ -1,8 +1,7 @@
 /*
- * dmlibc_errno: errno (one cell per process) and the texts of the error numbers.
+ * dmlibc_errno: errno and the texts of the error numbers.
  *
- * The cell of a process is made at its first use and freed by an exit callback of the process
- * (dmosi). Code that runs outside any process shares one cell.
+ * errno itself lives in the thread (dmosi_thread_get_errno_ptr): this group only hands it out.
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
@@ -11,90 +10,10 @@
 #include "string.h"
 #include "stdio.h"
 
-typedef struct cell
-{
-    struct cell*    next;
-    dmosi_process_t process;
-    int             value;
-} cell_t;
-
-static cell_t* g_cells = NULL;
-static int     g_shared = 0;
-
-static cell_t* find_cell ( dmosi_process_t process )
-{
-    cell_t* cell = g_cells;
-    while (cell != NULL && cell->process != process)
-    {
-        cell = cell->next;
-    }
-    return cell;
-}
-
-static void process_ended ( dmosi_process_t process, int status, void* arg )
-{
-    (void)status;
-    cell_t* ended = arg;
-    Dmod_EnterCritical();
-    cell_t** link = &g_cells;
-    while (*link != NULL && *link != ended)
-    {
-        link = &(*link)->next;
-    }
-    if (*link == ended)
-    {
-        *link = ended->next;
-    }
-    Dmod_ExitCritical();
-    (void)process;
-    Dmod_Free(ended);
-}
-
+/* errno is a field of the thread, kept by dmosi. */
 int* __dmlibc_errno ( void )
 {
-    dmosi_process_t process = dmosi_process_current();
-    if (process == NULL)
-    {
-        return &g_shared;
-    }
-
-    Dmod_EnterCritical();
-    cell_t* cell = find_cell(process);
-    Dmod_ExitCritical();
-    if (cell != NULL)
-    {
-        return &cell->value;
-    }
-
-    cell_t* created = Dmod_Malloc(sizeof(*created));
-    if (created == NULL)
-    {
-        return &g_shared;
-    }
-    created->process = process;
-    created->value = 0;
-
-    Dmod_EnterCritical();
-    cell = find_cell(process);                  /* another thread of the process may have been first */
-    if (cell == NULL)
-    {
-        created->next = g_cells;
-        g_cells = created;
-    }
-    Dmod_ExitCritical();
-    if (cell != NULL)
-    {
-        Dmod_Free(created);
-        return &cell->value;
-    }
-
-    if (dmosi_process_register_exit_callback(process, process_ended, created) == NULL)
-    {
-        /* Nothing would free the cell: do not keep it. */
-        process_ended(process, 0, created);
-        return &g_shared;
-    }
-    return &created->value;
+    return dmosi_thread_get_errno_ptr(NULL);
 }
 
 /* ---------------------------------------------------------------------------

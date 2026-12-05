@@ -32,7 +32,7 @@ then lists just `dmlibc_stdio_fmt` (and what that one needs).
 | `dmlibc_pthread_cond` | `pthread.h` | condition variables, read-write locks, barriers | 3.1 kB |
 | `dmlibc_time` | `time.h` | clocks and conversions: `time`, `clock_gettime`, `nanosleep`, `gmtime`, `localtime`, `mktime`, `timegm` (dmutc, `Dmod_GetUptime`) | 3.9 kB |
 | `dmlibc_time_fmt` | `time.h` | `strftime`, `asctime`, `ctime` | 4.1 kB |
-| `dmlibc_errno` | `errno.h` | `errno` (one per process), `strerror`, `strerror_r`, `perror` (error numbers of the platform) | 5.7 kB |
+| `dmlibc_errno` | `errno.h` | `errno` (one per thread, kept by dmosi), `strerror`, `strerror_r`, `perror` (error numbers of the platform) | 5.7 kB |
 | `dmlibc_stdlib` | `stdlib.h` | `malloc` family, `getenv`/`setenv`, `exit`/`atexit`/`abort`, `abs`, `div` (SAL heap and env, `Dmod_Exit`) | 3.5 kB |
 | `dmlibc_stdlib_conv` | `stdlib.h` | `atoi`, `strtol`, `strtoul`, `strtoll`, `strtoull` | 2.6 kB |
 | `dmlibc_stdlib_float` | `stdlib.h` | `atof`, `strtod`, `strtof`, `strtold` | 3.9 kB |
