@@ -38,11 +38,11 @@ jobs:
       - name: Run tests with dmod_loader
         run: |
           export DMOD_DMF_DIR=$(pwd)/build/dmf
-          # --ignore-missing: a group needs another one of this repo (pthread_cond needs pthread_mutex), which the
-          # local .dmd lists as well but which dmf-get may not have installed yet when it looks for it in the registry.
+          # -m: the dependencies of one group on another (pthread_cond needs pthread_mutex) are looked up in the
+          # manifest of the packages built here, not only in the registry, where they are not (yet).
           # One test module per header family (a test module can require only a few modules).
           for test in build/dmf/test_dmlibc*.dmf; do
             echo "=== ${test}"
-            dmf-get install -d ${test%.dmf}-local.dmd -y --ignore-missing
+            dmf-get install -d ${test%.dmf}-local.dmd -y -m build/packages/manifest-local.dmm
             dmod_loader ${test}
           done
