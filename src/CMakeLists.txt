@@ -23,6 +23,7 @@ function(dmlibc_group name)
 
     target_include_directories(${name} BEFORE PRIVATE
         ${CMAKE_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/stdio
     )
     target_include_directories(${name}_if INTERFACE
