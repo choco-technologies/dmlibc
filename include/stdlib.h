@@ -9,6 +9,7 @@
  *   dmlibc_stdlib_conv   integer conversions: atoi, strtol, strtoull, ...
  *   dmlibc_stdlib_float  floating point conversions: atof, strtod, strtof, strtold
  *   dmlibc_stdlib_algo   rand/srand/arc4random, qsort, bsearch
+ *   dmlibc_stdlib_system system()
  *
  * Differences from a hosted libc worth knowing:
  *  - errno (<errno.h>, dmlibc_errno): the allocation functions set ENOMEM (aligned_alloc: EINVAL for a bad
@@ -25,7 +26,7 @@
  *    the repeatable one.
  *  - strtod() and friends do not parse hexadecimal floats and are good to a few ulp, not
  *    correctly rounded. strtold() is as precise as double.
- *  - Not here: system(), mblen/wcstombs and the other wide/multibyte functions, qsort_r,
+ *  - Not here: mblen/wcstombs and the other wide/multibyte functions, qsort_r,
  *    drand48, putenv, realpath, mkstemp.
  */
 
@@ -37,6 +38,7 @@
 #include "dmlibc_stdlib_conv_defs.h"
 #include "dmlibc_stdlib_float_defs.h"
 #include "dmlibc_stdlib_algo_defs.h"
+#include "dmlibc_stdlib_system_defs.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -114,6 +116,13 @@ dmod_dmlibc_stdlib_float_global_api(1.0, long double, strtold, ( const char* tex
 /* ---------------------------------------------------------------------------
  *  dmlibc_stdlib_algo: pseudo-random numbers, sorting, searching
  * ------------------------------------------------------------------------- */
+
+/* system(): "<shell> -c <command>" with the module named by DMOD_SHELL as the shell (dmell). The status is the one
+ * wait() reports: WEXITSTATUS() is the exit code, and any failure of the shell is 1. -1 and ENOENT: no DMOD_SHELL;
+ * system(NULL) says whether there is a shell. */
+dmod_dmlibc_stdlib_system_global_api(1.0, int, system, ( const char* command ));
+#define WIFEXITED(Status)       (((Status) & 0x7F) == 0)
+#define WEXITSTATUS(Status)     (((Status) >> 8) & 0xFF)
 
 dmod_dmlibc_stdlib_algo_global_api(1.0, int,   rand,    ( void ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, void,  srand,   ( unsigned seed ));

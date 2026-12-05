@@ -34,7 +34,7 @@ dmlibc_test(test_dmlibc_posix
     GROUPS  dmlibc dmlibc_errno dmlibc_posix dmlibc_string_mem dmlibc_string)
 dmlibc_test(test_dmlibc_stdlib
     SOURCES stdlib_test.c
-    GROUPS  dmlibc dmlibc_errno dmlibc_stdlib dmlibc_stdlib_conv dmlibc_stdlib_float dmlibc_stdlib_algo)
+    GROUPS  dmlibc dmlibc_errno dmlibc_stdlib dmlibc_stdlib_conv dmlibc_stdlib_float dmlibc_stdlib_algo dmlibc_stdlib_system)
 
 # Register the test module with ctest - this replays the same two steps CI
 # runs (see .github/templates/ci.yml.template): install the test module's
