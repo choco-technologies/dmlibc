@@ -35,3 +35,14 @@ Static initialisers (`PTHREAD_MUTEX_INITIALIZER`, `PTHREAD_ONCE_INIT`) work.
 `pthread_condattr_init/destroy`, `pthread_cond_init/destroy/wait/signal/broadcast`,
 `pthread_rwlock_init/destroy/rdlock/tryrdlock/wrlock/trywrlock/unlock`,
 `pthread_barrier_init/destroy/wait`.
+
+## dmlibc_time (`<time.h>`)
+
+`time`, `clock`, `difftime`, `clock_gettime`, `clock_getres`, `nanosleep`, `gmtime(_r)`, `localtime(_r)`, `timegm`, `mktime`.
+The wall clock is dmutc (fails while no RTC source is bound), the monotonic one `Dmod_GetUptime()`; no time zones
+(`localtime` is `gmtime`), years 1..9999.
+
+## dmlibc_time_fmt (`<time.h>`)
+
+`strftime` (the "C" locale: `a A b B c C d D e F g G h H I j m M n p r R s S t T u U V w W x X y Y z Z %`),
+`asctime(_r)`, `ctime(_r)`.

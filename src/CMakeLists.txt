@@ -16,6 +16,11 @@ function(dmlibc_group name)
 
     dmod_add_library(${name} ${DMOD_MODULE_VERSION} ${ARGN} ${CMAKE_CURRENT_SOURCE_DIR}/group.c)
 
+    # The generated header of every group in one place: dmlibc.dmr ships that directory,
+    # a list of one [origin] per group would outgrow what the .dmr parser accepts.
+    configure_file(${CMAKE_CURRENT_BINARY_DIR}/${name}_defs.h
+                   ${CMAKE_BINARY_DIR}/headers/${name}_defs.h COPYONLY)
+
     target_include_directories(${name} BEFORE PRIVATE
         ${CMAKE_SOURCE_DIR}/include
         ${CMAKE_CURRENT_SOURCE_DIR}/stdio
@@ -36,3 +41,8 @@ dmlibc_group(dmlibc_pthread_mutex pthread/mutex.c)
 dmod_link_modules(dmlibc_pthread_mutex dmosi)
 dmlibc_group(dmlibc_pthread_cond  pthread/cond.c)
 dmod_link_modules(dmlibc_pthread_cond dmosi)
+
+dmlibc_group(dmlibc_time          time/time.c)
+dmod_link_modules(dmlibc_time dmutc)
+dmlibc_group(dmlibc_time_fmt      time/fmt.c)
+dmod_link_modules(dmlibc_time_fmt dmutc)
