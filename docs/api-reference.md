@@ -49,7 +49,7 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 
 ## dmlibc_stdlib (`<stdlib.h>`)
 
-`malloc`, `calloc`, `realloc`, `free`, `aligned_alloc`, `posix_memalign`, `getenv`, `setenv`, `unsetenv`,
+`malloc`, `calloc`, `realloc`, `aligned_alloc`, `posix_memalign` (macros of `<stdlib.h>` over `_malloc`, `_calloc`, `_realloc`, `_aligned_alloc`, `_posix_memalign`, which take the allocator as the last argument: the macros pass `DMOD_CURRENT_ALLOCATOR` of the caller, so the memory belongs to the calling module), `free`, `getenv`, `setenv`, `unsetenv`,
 `atexit`, `exit`, `_Exit`, `abort`, `abs`, `labs`, `llabs`, `div`, `ldiv`, `lldiv`.
 `atexit` handlers are kept per process (32 in all). No errno yet.
 
