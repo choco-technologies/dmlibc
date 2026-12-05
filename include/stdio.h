@@ -4,28 +4,27 @@
 /**
  * <stdio.h> of dmlibc.
  *
- * The functions live in three modules, so a program loads only what it calls:
+ * Nothing here re-implements what dmod already has: a FILE* is the DMOD file
+ * handle itself (Dmod_FileOpen / dmvfs), stdin, stdout, stderr (and stdlog) are
+ * DMOD_STDIN, DMOD_STDOUT, DMOD_STDERR (DMOD_STDLOG), reading, writing, seeking,
+ * line input, printf and scanf go to the SAL, and feof/ferror/fflush/ungetc-style
+ * state comes from dmvfs. The modules only give them the names of <stdio.h>:
  *
- *   dmlibc_stdio       streams: fopen, fread, fgets, fseek, ungetc, remove, ...
+ *   dmlibc_stdio       streams: fopen, fread, fgets, fseek, fflush, feof, remove, ...
  *   dmlibc_stdio_fmt   formatted output: printf, snprintf, vfprintf, ...
- *   dmlibc_stdio_scan  formatted input: sscanf, fscanf, scanf, ...
- *
- * You only include this header; the dependency on the modules that provide the
- * functions you really call ends up in your .dmd by itself.
+ *   dmlibc_stdio_scan  formatted input: scanf, sscanf, vscanf, vsscanf
  *
  * Differences from a hosted libc worth knowing:
- *  - A FILE wraps a DMOD SAL file handle (Dmod_FileOpen & co). Streams are not
- *    buffered: every call goes to the SAL, so setvbuf()/setbuf() only validate
- *    their arguments and fflush() has nothing to flush.
- *  - One byte of ungetc() push-back is kept per stream.
- *  - The formatter is the SAL one (Dmod_VSnPrintf): d i u o x X c s p f F, the
- *    flags - and 0, width, precision and the hh h l ll z length modifiers.
- *    There is no %e %g %a and no %n in printf (scanf has them all, see below).
- *  - A short read is reported as end-of-file; the SAL cannot tell it from an error.
- *  - Not yet here: perror, tmpfile, getline, fdopen, fileno, dprintf, popen,
- *    asprintf, open_memstream - they need errno, malloc or file descriptors.
+ *  - Streams are not buffered (the SAL has no buffering): setvbuf()/setbuf() only
+ *    validate their arguments.
+ *  - ungetc() works on seekable files only (it steps one byte back).
+ *  - The formatter and the scanner are the SAL ones, with whatever they support.
+ *  - Not here yet: fscanf/vfscanf (the SAL scans only strings and stdin), freopen,
+ *    clearerr, perror, tmpfile, getline, fdopen, fileno, dprintf, popen, asprintf,
+ *    open_memstream.
  */
 
+#include "dmod.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdarg.h>
@@ -39,7 +38,7 @@ extern "C" {
 #endif
 
 #ifndef EOF
-#define EOF             (-1)
+#define EOF             DMOD_EOF
 #endif
 
 #define BUFSIZ          512
@@ -48,9 +47,9 @@ extern "C" {
 #define L_tmpnam        32
 #define TMP_MAX         32767
 
-#define SEEK_SET        0
-#define SEEK_CUR        1
-#define SEEK_END        2
+#define SEEK_SET        DMOD_SEEK_SET
+#define SEEK_CUR        DMOD_SEEK_CUR
+#define SEEK_END        DMOD_SEEK_END
 
 #define _IOFBF          0
 #define _IOLBF          1
@@ -58,38 +57,27 @@ extern "C" {
 
 #ifndef __DMLIBC_OFF_T_DEFINED
 #define __DMLIBC_OFF_T_DEFINED
-typedef int64_t off_t;
+typedef Dmod_FileOffset_t off_t;
 #endif
 
-/** State of a stream. The members are private to dmlibc. */
-typedef struct __dmlibc_file
-{
-    void*    handle;    /**< DMOD SAL file handle (or DMOD_STDIN/STDOUT/STDERR) */
-    unsigned flags;     /**< end-of-file, error and static-object bits */
-    int      unget;     /**< pushed back byte, or -1 */
-} FILE;
+/** A stream is the DMOD file handle; the type is opaque. */
+typedef struct __dmlibc_file FILE;
 
 typedef struct
 {
     int64_t offset;
 } fpos_t;
 
-/* ---------------------------------------------------------------------------
- *  Standard streams
- * ------------------------------------------------------------------------- */
-
-dmod_dmlibc_stdio_global_api(1.0, FILE*, __dmlibc_stdstream, ( int which ));
-
-#define stdin   (__dmlibc_stdstream(0))
-#define stdout  (__dmlibc_stdstream(1))
-#define stderr  (__dmlibc_stdstream(2))
+#define stdin   ((FILE*)DMOD_STDIN)
+#define stdout  ((FILE*)DMOD_STDOUT)
+#define stderr  ((FILE*)DMOD_STDERR)
+#define stdlog  ((FILE*)DMOD_STDLOG)    /* extension: the platform log stream */
 
 /* ---------------------------------------------------------------------------
  *  dmlibc_stdio: streams
  * ------------------------------------------------------------------------- */
 
 dmod_dmlibc_stdio_global_api(1.0, FILE*,  fopen,    ( const char* path, const char* mode ));
-dmod_dmlibc_stdio_global_api(1.0, FILE*,  freopen,  ( const char* path, const char* mode, FILE* stream ));
 dmod_dmlibc_stdio_global_api(1.0, int,    fclose,   ( FILE* stream ));
 dmod_dmlibc_stdio_global_api(1.0, int,    fflush,   ( FILE* stream ));
 
@@ -118,7 +106,6 @@ dmod_dmlibc_stdio_global_api(1.0, int,    fsetpos,  ( FILE* stream, const fpos_t
 
 dmod_dmlibc_stdio_global_api(1.0, int,    feof,     ( FILE* stream ));
 dmod_dmlibc_stdio_global_api(1.0, int,    ferror,   ( FILE* stream ));
-dmod_dmlibc_stdio_global_api(1.0, void,   clearerr, ( FILE* stream ));
 
 dmod_dmlibc_stdio_global_api(1.0, int,    setvbuf,  ( FILE* stream, char* buffer, int mode, size_t size ));
 dmod_dmlibc_stdio_global_api(1.0, void,   setbuf,   ( FILE* stream, char* buffer ));
@@ -140,19 +127,12 @@ dmod_dmlibc_stdio_fmt_global_api(1.0, int, vsprintf,  ( char* buffer, const char
 dmod_dmlibc_stdio_fmt_global_api(1.0, int, vsnprintf, ( char* buffer, size_t size, const char* format, va_list args ));
 
 /* ---------------------------------------------------------------------------
- *  dmlibc_stdio_scan: formatted input
- *
- *  d i u o x X, c s [set], e E f F g G (into float, double or, with L, long
- *  double), p, n and %%, the * flag, a field width and the hh h l ll j z t L
- *  length modifiers. inf and nan are accepted for floating point; hex floats
- *  (%a) are not.
+ *  dmlibc_stdio_scan: formatted input (the SAL scanner; strings and stdin)
  * ------------------------------------------------------------------------- */
 
 dmod_dmlibc_stdio_scan_global_api(1.0, int, scanf,    ( const char* format, ... ));
-dmod_dmlibc_stdio_scan_global_api(1.0, int, fscanf,   ( FILE* stream, const char* format, ... ));
 dmod_dmlibc_stdio_scan_global_api(1.0, int, sscanf,   ( const char* text, const char* format, ... ));
 dmod_dmlibc_stdio_scan_global_api(1.0, int, vscanf,   ( const char* format, va_list args ));
-dmod_dmlibc_stdio_scan_global_api(1.0, int, vfscanf,  ( FILE* stream, const char* format, va_list args ));
 dmod_dmlibc_stdio_scan_global_api(1.0, int, vsscanf,  ( const char* text, const char* format, va_list args ));
 
 #ifdef __cplusplus

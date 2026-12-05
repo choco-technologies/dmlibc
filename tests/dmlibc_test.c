@@ -39,8 +39,7 @@ DMOD_TEST_STEP(sscanf_end_of_input)
     DMOD_TEST_EXPECT_EQ(sscanf("", "%d", &number), EOF);
 }
 
-DMOD_TEST_STEP(stdout_is_a_stream)
+DMOD_TEST_STEP(printf_writes_to_stdout)
 {
-    DMOD_TEST_EXPECT_NOT_NULL(stdout);
-    DMOD_TEST_EXPECT_TRUE(fputs("dmlibc: stdout works\n", stdout) >= 0);
+    DMOD_TEST_EXPECT_TRUE(printf("dmlibc: printf works %d\n", 1) > 0);
 }

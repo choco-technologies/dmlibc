@@ -24,9 +24,11 @@ then lists just `dmlibc_stdio_fmt` (and what that one needs).
 
 | Module | Header | Contents | Size (cortex-m7) |
 |---|---|---|---|
-| `dmlibc_stdio` | `stdio.h` | streams: `fopen`, `fread`, `fgets`, `fseek`, `ungetc`, `remove`, `stdin`/`stdout`/`stderr`, ... | 5.3 kB |
-| `dmlibc_stdio_fmt` | `stdio.h` | `printf` family (the SAL formatter) | 1.3 kB |
-| `dmlibc_stdio_scan` | `stdio.h` | `scanf` family | 6.4 kB |
+| `dmlibc_stdio` | `stdio.h` | streams: `fopen`, `fread`, `fgets`, `fseek`, `fflush`, `feof`, `remove`, ... (`stdin`/`stdout`/`stderr`/`stdlog` are `DMOD_STDIN/OUT/ERR/LOG`) | 3.3 kB |
+| `dmlibc_stdio_fmt` | `stdio.h` | `printf` family (the SAL formatter) | 1.1 kB |
+| `dmlibc_stdio_scan` | `stdio.h` | `scanf`, `sscanf`, `vscanf`, `vsscanf` (the SAL scanner) | 0.7 kB |
+
+Nothing is re-implemented: a `FILE*` is the DMOD file handle, the modules give SAL and dmvfs (`feof`, `ferror`, `fflush`) the names of libc. `dmlibc_stdio` needs `dmvfs`, which is a system module, so `dmod_loader` on x86 cannot run it; the smoke test covers `fmt` and `scan`.
 
 What differs from a hosted libc is described at the top of `include/stdio.h`.
 

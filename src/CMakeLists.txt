@@ -26,5 +26,6 @@ function(dmlibc_group name)
 endfunction()
 
 dmlibc_group(dmlibc_stdio       stdio/stream.c)
+dmod_link_modules(dmlibc_stdio dmvfs dmfsi)
 dmlibc_group(dmlibc_stdio_fmt   stdio/fmt.c)
 dmlibc_group(dmlibc_stdio_scan  stdio/scan.c)
