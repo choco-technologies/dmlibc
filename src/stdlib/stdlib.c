@@ -4,6 +4,7 @@
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
+#include "dmlibc_alloc.h"
 #include "stdlib.h"
 
 #define MAX_EXIT_HANDLERS   32
@@ -14,7 +15,7 @@
 
 void* malloc ( size_t size )
 {
-    return Dmod_Malloc(size);
+    return dmlibc_malloc(size);
 }
 
 void* calloc ( size_t count, size_t size )
@@ -24,7 +25,7 @@ void* calloc ( size_t count, size_t size )
         return NULL;
     }
     size_t total = count * size;
-    uint8_t* memory = Dmod_Malloc(total);
+    uint8_t* memory = dmlibc_malloc(total);
     for (size_t i = 0; memory != NULL && i < total; i++)
     {
         memory[i] = 0;
@@ -39,7 +40,7 @@ void* realloc ( void* ptr, size_t size )
         Dmod_Free(ptr);
         return NULL;
     }
-    return ptr == NULL ? Dmod_Malloc(size) : Dmod_Realloc(ptr, size);
+    return ptr == NULL ? dmlibc_malloc(size) : dmlibc_realloc(ptr, size);
 }
 
 void free ( void* ptr )
@@ -57,7 +58,7 @@ static bool is_power_of_two(size_t value)
 
 void* aligned_alloc ( size_t alignment, size_t size )
 {
-    return is_power_of_two(alignment) ? Dmod_AlignedMalloc(size, alignment) : NULL;
+    return is_power_of_two(alignment) ? dmlibc_aligned_malloc(size, alignment) : NULL;
 }
 
 int posix_memalign ( void** result, size_t alignment, size_t size )
@@ -67,7 +68,7 @@ int posix_memalign ( void** result, size_t alignment, size_t size )
     {
         return 22;      /* EINVAL */
     }
-    void* memory = Dmod_AlignedMalloc(size, alignment);
+    void* memory = dmlibc_aligned_malloc(size, alignment);
     if (memory == NULL)
     {
         return 12;      /* ENOMEM */
