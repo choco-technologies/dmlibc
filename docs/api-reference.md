@@ -54,6 +54,15 @@ The error numbers are those of the platform's own `<errno.h>` (newlib, glibc): w
 errno is one cell per process, not per thread (dmosi has no thread-specific data), created at the first use and freed
 when the process ends; code outside any process shares one. A call that succeeds does not change it.
 
+## dmlibc_posix (`<sys/stat.h>`, `<dirent.h>`, `<unistd.h>`)
+
+`stat`, `mkdir`; `opendir` (a macro: the `DIR` belongs to the calling module), `readdir`, `closedir`;
+`access`, `unlink`, `rmdir`, `chdir`, `getcwd`, `getpid`, `sleep`, `usleep`.
+Built on the file SAL of dmod (`Dmod_FileStat`, `Dmod_MakeDir`, `Dmod_OpenDir`, ...). The SAL says only 0 or -1, so errno is
+worked out from the path afterwards (`ENOENT`, `ENOTDIR`, `EISDIR`, `ENOTEMPTY`, `EEXIST`, `EACCES`, otherwise `EIO`).
+`stat` knows the size and whether the path is a directory: `st_mode` is `S_IFDIR|0755` or `S_IFREG|0644`, the times are 0.
+No file descriptors (`fstat`, `read`, `close`, `fileno`): a `FILE*` is not one.
+
 ## dmlibc_stdlib (`<stdlib.h>`)
 
 `malloc`, `calloc`, `realloc`, `aligned_alloc`, `posix_memalign` (macros of `<stdlib.h>` over `_malloc`, `_calloc`, `_realloc`, `_aligned_alloc`, `_posix_memalign`, which take the allocator as the last argument: the macros pass `DMOD_CURRENT_ALLOCATOR` of the caller, so the memory belongs to the calling module), `free`, `getenv`, `setenv`, `unsetenv`,

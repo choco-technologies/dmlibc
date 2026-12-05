@@ -29,6 +29,9 @@ dmlibc_test(test_dmlibc_time
 dmlibc_test(test_dmlibc_string
     SOURCES string_test.c
     GROUPS  dmlibc dmlibc_errno dmlibc_stdlib dmlibc_string_mem dmlibc_string dmlibc_string_search)
+dmlibc_test(test_dmlibc_posix
+    SOURCES posix_test.c
+    GROUPS  dmlibc dmlibc_errno dmlibc_posix dmlibc_string_mem dmlibc_string)
 dmlibc_test(test_dmlibc_stdlib
     SOURCES stdlib_test.c
     GROUPS  dmlibc dmlibc_errno dmlibc_stdlib dmlibc_stdlib_conv dmlibc_stdlib_float dmlibc_stdlib_algo)
