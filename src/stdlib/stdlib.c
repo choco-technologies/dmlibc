@@ -17,12 +17,12 @@ static bool is_power_of_two(size_t value)
     return value != 0 && (value & (value - 1)) == 0;
 }
 
-void* _malloc ( size_t size, const char* allocator )
+void* _malloc ( size_t size, const void* allocator )
 {
     return Dmod_MallocEx(size, allocator);
 }
 
-void* _calloc ( size_t count, size_t size, const char* allocator )
+void* _calloc ( size_t count, size_t size, const void* allocator )
 {
     if (size != 0 && count > SIZE_MAX / size)
     {
@@ -37,7 +37,7 @@ void* _calloc ( size_t count, size_t size, const char* allocator )
     return memory;
 }
 
-void* _realloc ( void* ptr, size_t size, const char* allocator )
+void* _realloc ( void* ptr, size_t size, const void* allocator )
 {
     if (size == 0)
     {
@@ -55,12 +55,12 @@ void free ( void* ptr )
     }
 }
 
-void* _aligned_alloc ( size_t alignment, size_t size, const char* allocator )
+void* _aligned_alloc ( size_t alignment, size_t size, const void* allocator )
 {
     return is_power_of_two(alignment) ? Dmod_AlignedMallocEx(size, alignment, allocator) : NULL;
 }
 
-int _posix_memalign ( void** result, size_t alignment, size_t size, const char* allocator )
+int _posix_memalign ( void** result, size_t alignment, size_t size, const void* allocator )
 {
     /* The alignment of posix_memalign() is a power of two and a multiple of sizeof(void*). */
     if (result == NULL || !is_power_of_two(alignment) || alignment < sizeof(void*))
