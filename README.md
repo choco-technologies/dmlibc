@@ -7,7 +7,38 @@ DMOD library with libc interface and modules implementations.
 
 ## Description
 
-TODO: describe what this module does.
+The C library and POSIX for dmodOS, written on top of the DMOD SAL and the modules
+we already have. The API is split into **groups of a few kB**, each one a module
+of its own: an application links only the groups whose functions it calls, and
+the unused ones can be unloaded from RAM.
+
+`dmlibc` is the base module: it holds no code, only the headers (`<stdio.h>`, ...)
+and the generated `*_defs.h` of all the groups. An application does
+
+```cmake
+dmod_link_modules(my_app dmlibc)
+```
+
+includes `<stdio.h>` and calls `snprintf()`; the `.dmd` of the application
+then lists just `dmlibc_stdio_fmt` (and what that one needs).
+
+| Module | Header | Contents | Size (cortex-m7) |
+|---|---|---|---|
+| `dmlibc_stdio` | `stdio.h` | streams: `fopen`, `fread`, `fgets`, `fseek`, `fflush`, `feof`, `remove`, ... (`stdin`/`stdout`/`stderr`/`stdlog` are `DMOD_STDIN/OUT/ERR/LOG`) | 3.3 kB |
+| `dmlibc_stdio_fmt` | `stdio.h` | `printf` family (the SAL formatter) | 1.1 kB |
+| `dmlibc_stdio_scan` | `stdio.h` | `scanf`, `sscanf`, `vscanf`, `vsscanf` (the SAL scanner) | 0.7 kB |
+
+Nothing is re-implemented: a `FILE*` is the DMOD file handle, the modules give SAL and dmvfs (`feof`, `ferror`, `fflush`) the names of libc. `dmlibc_stdio` needs `dmvfs`, which is a system module, so `dmod_loader` on x86 cannot run it; the smoke test covers `fmt` and `scan`.
+
+What differs from a hosted libc is described at the top of `include/stdio.h`.
+
+### Adding a group
+
+Add the sources under `src/<header>/`, declare the functions in the public
+header with `dmod_<group>_global_api(...)`, define them as ordinary functions in
+the group's sources and list the group in `src/CMakeLists.txt` with
+`dmlibc_group()`. Add the group's `*_defs.h` to the `inc` line of `dmlibc.dmr`
+and a line to `manifest.dmm`.
 
 ## Building
 

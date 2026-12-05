@@ -1,12 +1,20 @@
-# dmlibc API Reference
+# dmlibc API reference
 
-Document the module's public types and functions here as you add them to
-`include/dmlibc.h`.
+The functions are exported under their plain libc names; the module that provides
+them is the group they belong to.
 
-## Types
+## dmlibc_stdio (`<stdio.h>`)
 
-_(none yet)_
+`stdin`, `stdout`, `stderr`, `stdlog` (macros for `DMOD_STDIN/OUT/ERR/LOG`), `fopen`, `fclose`, `fflush`, `fread`, `fwrite`,
+`fgetc`, `getc`, `getchar`, `ungetc`, `fgets`, `fputc`, `putc`, `putchar`, `fputs`, `puts`,
+`fseek`, `ftell`, `fseeko`, `ftello`, `rewind`, `fgetpos`, `fsetpos`, `feof`, `ferror`,
+`setvbuf`, `setbuf`, `remove`, `rename`.
 
-## Functions
+## dmlibc_stdio_fmt (`<stdio.h>`)
 
-_(none yet)_
+`printf`, `fprintf`, `sprintf`, `snprintf`, `vprintf`, `vfprintf`, `vsprintf`, `vsnprintf`.
+Formatting is done by the SAL (`Dmod_VFPrintf`, `Dmod_VSnPrintf`).
+
+## dmlibc_stdio_scan (`<stdio.h>`)
+
+`scanf`, `sscanf`, `vscanf`, `vsscanf` - the SAL scanner (`Dmod_Vsscanf`, `Dmod_Vscanf`), strings and stdin only.
