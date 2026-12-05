@@ -57,13 +57,14 @@ typedef struct { long long quot; long long rem; } lldiv_t;
  * Memory belongs to the module that allocated it (Dmod_FreeModule() takes back what a module
  * leaves), so the allocator has to be the one of the *caller*, which only the caller's own
  * compilation knows: DMOD_CURRENT_ALLOCATOR. The functions take it as the last argument and
- * malloc() & co are macros that pass it, as Dmod_Malloc() is.
+ * malloc() & co are macros that pass it, as Dmod_Malloc() is. It is an opaque `const void*`
+ * (today the allocator name of the SAL), so its kind can change without changing this API.
  */
-dmod_dmlibc_stdlib_global_api(1.0, void*, _malloc,         ( size_t size, const char* allocator ));
-dmod_dmlibc_stdlib_global_api(1.0, void*, _calloc,         ( size_t count, size_t size, const char* allocator ));
-dmod_dmlibc_stdlib_global_api(1.0, void*, _realloc,        ( void* ptr, size_t size, const char* allocator ));
-dmod_dmlibc_stdlib_global_api(1.0, void*, _aligned_alloc,  ( size_t alignment, size_t size, const char* allocator ));
-dmod_dmlibc_stdlib_global_api(1.0, int,   _posix_memalign, ( void** result, size_t alignment, size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, _malloc,         ( size_t size, const void* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, _calloc,         ( size_t count, size_t size, const void* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, _realloc,        ( void* ptr, size_t size, const void* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, _aligned_alloc,  ( size_t alignment, size_t size, const void* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, int,   _posix_memalign, ( void** result, size_t alignment, size_t size, const void* allocator ));
 dmod_dmlibc_stdlib_global_api(1.0, void,  free,            ( void* ptr ));
 
 #define malloc(Size)                            _malloc(Size, DMOD_CURRENT_ALLOCATOR)
