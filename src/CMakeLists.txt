@@ -36,3 +36,8 @@ dmlibc_group(dmlibc_pthread_mutex pthread/mutex.c)
 dmod_link_modules(dmlibc_pthread_mutex dmosi)
 dmlibc_group(dmlibc_pthread_cond  pthread/cond.c)
 dmod_link_modules(dmlibc_pthread_cond dmosi)
+
+dmlibc_group(dmlibc_time          time/time.c)
+dmod_link_modules(dmlibc_time dmutc)
+dmlibc_group(dmlibc_time_fmt      time/fmt.c)
+dmod_link_modules(dmlibc_time_fmt dmutc)

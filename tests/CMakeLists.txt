@@ -7,13 +7,14 @@ set(DMOD_PRIORITY           0)
 dmod_add_test(${DMOD_MODULE_NAME} ${DMOD_MODULE_VERSION}
     dmlibc_test.c
     pthread_test.c
+    time_test.c
 )
 
 target_include_directories(${DMOD_MODULE_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../include
 )
 
-target_link_libraries(${DMOD_MODULE_NAME} dmlibc_if dmlibc_stdio_fmt_if dmlibc_stdio_scan_if dmlibc_pthread_if dmlibc_pthread_mutex_if dmlibc_pthread_cond_if)
+target_link_libraries(${DMOD_MODULE_NAME} dmlibc_if dmlibc_stdio_fmt_if dmlibc_stdio_scan_if dmlibc_pthread_if dmlibc_pthread_mutex_if dmlibc_pthread_cond_if dmlibc_time_if dmlibc_time_fmt_if)
 
 # Register the test module with ctest - this replays the same two steps CI
 # runs (see .github/templates/ci.yml.template): install the test module's
