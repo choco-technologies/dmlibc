@@ -25,6 +25,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "sched.h"
+#include <errno.h>     /* EBUSY, EDEADLK, ETIMEDOUT, ...: the numbers of the platform, as dmod returns them */
 
 #include "dmlibc_pthread_defs.h"
 #include "dmlibc_pthread_mutex_defs.h"
@@ -32,31 +33,6 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
-
-#ifndef EPERM
-#define EPERM       1
-#endif
-#ifndef ESRCH
-#define ESRCH       3
-#endif
-#ifndef EAGAIN
-#define EAGAIN      11
-#endif
-#ifndef ENOMEM
-#define ENOMEM      12
-#endif
-#ifndef EBUSY
-#define EBUSY       16
-#endif
-#ifndef EINVAL
-#define EINVAL      22
-#endif
-#ifndef EDEADLK
-#define EDEADLK     35
-#endif
-#ifndef ETIMEDOUT
-#define ETIMEDOUT   110
 #endif
 
 /* ---------------------------------------------------------------------------

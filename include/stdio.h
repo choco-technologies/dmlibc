@@ -32,6 +32,7 @@
 #include "dmlibc_stdio_defs.h"
 #include "dmlibc_stdio_fmt_defs.h"
 #include "dmlibc_stdio_scan_defs.h"
+#include "dmlibc_errno_defs.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -110,6 +111,7 @@ dmod_dmlibc_stdio_global_api(1.0, int,    ferror,   ( FILE* stream ));
 dmod_dmlibc_stdio_global_api(1.0, int,    setvbuf,  ( FILE* stream, char* buffer, int mode, size_t size ));
 dmod_dmlibc_stdio_global_api(1.0, void,   setbuf,   ( FILE* stream, char* buffer ));
 
+dmod_dmlibc_errno_global_api(1.0, void,   perror,   ( const char* prefix ));   /* writes to stderr */
 dmod_dmlibc_stdio_global_api(1.0, int,    remove,   ( const char* path ));
 dmod_dmlibc_stdio_global_api(1.0, int,    rename,   ( const char* old_path, const char* new_path ));
 

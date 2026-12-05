@@ -17,7 +17,7 @@
  *    use strtok_r() unless you are the only user. strsep() and strtok_r() are safe.
  *  - The case-insensitive functions (strcasecmp, strncasecmp) are those of <strings.h>,
  *    declared here as well; the "C" locale only, so strcoll() is strcmp().
- *  - Not yet here: strerror()/strsignal() (they wait for errno), strxfrm, memccpy.
+ *  - strerror() and strerror_r() (the XSI one) come with dmlibc_errno. Not yet here: strsignal, strxfrm, memccpy.
  */
 
 #include "dmod.h"
@@ -27,6 +27,7 @@
 #include "dmlibc_string_mem_defs.h"
 #include "dmlibc_string_defs.h"
 #include "dmlibc_string_search_defs.h"
+#include "dmlibc_errno_defs.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -66,6 +67,8 @@ dmod_dmlibc_string_global_api(1.0, size_t, strnlen,  ( const char* text, size_t 
 dmod_dmlibc_string_global_api(1.0, int,    strcoll,  ( const char* a, const char* b ));
 dmod_dmlibc_string_global_api(1.0, char*,  stpcpy,   ( char* destination, const char* source ));
 dmod_dmlibc_string_global_api(1.0, size_t, strlcpy,  ( char* destination, const char* source, size_t size ));
+dmod_dmlibc_errno_global_api(1.0, char*, strerror,   ( int number ));
+dmod_dmlibc_errno_global_api(1.0, int,   strerror_r, ( int number, char* buffer, size_t size ));
 dmod_dmlibc_string_global_api(1.0, size_t, strlcat,  ( char* destination, const char* source, size_t size ));
 /* The copy belongs to the module that asked for it (see <stdlib.h>): the allocator is the last argument, an opaque const void*. */
 dmod_dmlibc_string_global_api(1.0, char*,  _strdup,  ( const char* text, const void* allocator ));

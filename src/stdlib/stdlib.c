@@ -6,6 +6,7 @@
 #include "dmod.h"
 #include "dmosi.h"
 #include "stdlib.h"
+#include "errno.h"
 
 
 /* ---------------------------------------------------------------------------
@@ -17,19 +18,30 @@ static bool is_power_of_two(size_t value)
     return value != 0 && (value & (value - 1)) == 0;
 }
 
+/* A failed allocation sets ENOMEM (when size is not 0: malloc(0) may return NULL without an error). */
+static void* checked ( void* memory, size_t size )
+{
+    if (memory == NULL && size != 0)
+    {
+        errno = ENOMEM;
+    }
+    return memory;
+}
+
 void* _malloc ( size_t size, const void* allocator )
 {
-    return Dmod_MallocEx(size, allocator);
+    return checked(Dmod_MallocEx(size, allocator), size);
 }
 
 void* _calloc ( size_t count, size_t size, const void* allocator )
 {
     if (size != 0 && count > SIZE_MAX / size)
     {
+        errno = ENOMEM;
         return NULL;
     }
     size_t total = count * size;
-    uint8_t* memory = Dmod_MallocEx(total, allocator);
+    uint8_t* memory = checked(Dmod_MallocEx(total, allocator), total);
     for (size_t i = 0; memory != NULL && i < total; i++)
     {
         memory[i] = 0;
@@ -44,7 +56,7 @@ void* _realloc ( void* ptr, size_t size, const void* allocator )
         Dmod_Free(ptr);
         return NULL;
     }
-    return ptr == NULL ? Dmod_MallocEx(size, allocator) : Dmod_ReallocEx(ptr, size, allocator);
+    return checked(ptr == NULL ? Dmod_MallocEx(size, allocator) : Dmod_ReallocEx(ptr, size, allocator), size);
 }
 
 void free ( void* ptr )
@@ -57,7 +69,12 @@ void free ( void* ptr )
 
 void* _aligned_alloc ( size_t alignment, size_t size, const void* allocator )
 {
-    return is_power_of_two(alignment) ? Dmod_AlignedMallocEx(size, alignment, allocator) : NULL;
+    if (!is_power_of_two(alignment))
+    {
+        errno = EINVAL;
+        return NULL;
+    }
+    return checked(Dmod_AlignedMallocEx(size, alignment, allocator), size);
 }
 
 int _posix_memalign ( void** result, size_t alignment, size_t size, const void* allocator )

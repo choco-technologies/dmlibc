@@ -48,6 +48,9 @@ dmod_link_modules(dmlibc_time dmutc)
 dmlibc_group(dmlibc_time_fmt      time/fmt.c)
 dmod_link_modules(dmlibc_time_fmt dmutc)
 
+dmlibc_group(dmlibc_errno         errno/errno.c)
+dmod_link_modules(dmlibc_errno dmosi)
+
 dmlibc_group(dmlibc_stdlib        stdlib/stdlib.c)
 dmod_link_modules(dmlibc_stdlib dmosi)
 dmlibc_group(dmlibc_stdlib_conv   stdlib/conv.c)
