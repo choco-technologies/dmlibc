@@ -69,14 +69,17 @@ The numbers come from the hardware generator when there is one (`/dev/rng` of dm
 else from the system's pseudo-random one (`dmosi_rand32`, `dmosi_rand_bytes`); without a hardware generator not for keys or tokens.
 `srand()` switches `rand()` to a repeatable xorshift32 sequence, `rand_r()` is always that one.
 
+`memcpy`, `memmove`, `memset`, `memcmp`, `strlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `strcat`, `strncat`, `strchr` and `strrchr`
+are not provided by dmlibc: they are dmod's (`string.c` of dmod is linked into every module). The groups hold what dmod lacks.
+
 ## dmlibc_string_mem (`<string.h>`)
 
-`memcpy`, `memmove`, `memset`, `memcmp`, `memchr`, `memrchr`. Words are moved when the pointers are aligned.
+`memchr`, `memrchr`.
 
 ## dmlibc_string (`<string.h>`)
 
-`strlen`, `strnlen`, `strcmp`, `strncmp`, `strcoll`, `strcpy`, `strncpy`, `stpcpy`, `strlcpy`, `strcat`, `strncat`, `strlcat`,
-`strchr`, `strrchr`, `strdup`, `strndup` (macros over `_strdup`, `_strndup`, which take the allocator: the copy belongs to the calling module).
+`strnlen`, `strcoll`, `stpcpy`, `strlcpy`, `strlcat`, `strdup`, `strndup` (macros over `_strdup`, `_strndup`, which take the allocator:
+the copy belongs to the calling module).
 
 ## dmlibc_string_search (`<string.h>`)
 

@@ -58,7 +58,3 @@ dmod_link_modules(dmlibc_stdlib_algo dmosi)
 dmlibc_group(dmlibc_string_mem    string/mem.c)
 dmlibc_group(dmlibc_string        string/string.c)
 dmlibc_group(dmlibc_string_search string/search.c)
-# These define memcpy, strlen & co: the compiler must not replace their loops by calls of themselves.
-foreach(group dmlibc_string_mem dmlibc_string dmlibc_string_search)
-    target_compile_options(${group} PRIVATE -fno-builtin -fno-tree-loop-distribute-patterns)
-endforeach()

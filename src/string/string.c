@@ -1,19 +1,10 @@
 /*
- * dmlibc_string: the everyday str* functions. Plain loops: see mem.c for the compiler flags.
+ * dmlibc_string: the str* functions dmod's own string.c (linked into every module) lacks. strlen, strcmp,
+ * strncmp, strcpy, strncpy, strcat, strncat, strchr and strrchr are dmod's.
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
 #include "string.h"
-
-size_t strlen ( const char* text )
-{
-    const char* p = text;
-    while (*p != '\0')
-    {
-        p++;
-    }
-    return (size_t)(p - text);
-}
 
 size_t strnlen ( const char* text, size_t limit )
 {
@@ -23,28 +14,6 @@ size_t strnlen ( const char* text, size_t limit )
         length++;
     }
     return length;
-}
-
-int strcmp ( const char* a, const char* b )
-{
-    while (*a != '\0' && *a == *b)
-    {
-        a++;
-        b++;
-    }
-    return (int)(uint8_t)*a - (int)(uint8_t)*b;
-}
-
-int strncmp ( const char* a, const char* b, size_t count )
-{
-    for (; count > 0; count--, a++, b++)
-    {
-        if (*a != *b || *a == '\0')
-        {
-            return (int)(uint8_t)*a - (int)(uint8_t)*b;
-        }
-    }
-    return 0;
 }
 
 int strcoll ( const char* a, const char* b )
@@ -58,26 +27,6 @@ char* stpcpy ( char* destination, const char* source )
     {
         destination++;
         source++;
-    }
-    return destination;
-}
-
-char* strcpy ( char* destination, const char* source )
-{
-    stpcpy(destination, source);
-    return destination;
-}
-
-char* strncpy ( char* destination, const char* source, size_t count )
-{
-    size_t i = 0;
-    for (; i < count && source[i] != '\0'; i++)
-    {
-        destination[i] = source[i];
-    }
-    for (; i < count; i++)
-    {
-        destination[i] = '\0';
     }
     return destination;
 }
@@ -97,24 +46,6 @@ size_t strlcpy ( char* destination, const char* source, size_t size )
     return length;
 }
 
-char* strcat ( char* destination, const char* source )
-{
-    stpcpy(destination + strlen(destination), source);
-    return destination;
-}
-
-char* strncat ( char* destination, const char* source, size_t count )
-{
-    char* end = destination + strlen(destination);
-    size_t i = 0;
-    for (; i < count && source[i] != '\0'; i++)
-    {
-        end[i] = source[i];
-    }
-    end[i] = '\0';
-    return destination;
-}
-
 size_t strlcat ( char* destination, const char* source, size_t size )
 {
     size_t length = strnlen(destination, size);
@@ -123,37 +54,6 @@ size_t strlcat ( char* destination, const char* source, size_t size )
         return size + strlen(source);       /* no terminator in `size`: nothing is added */
     }
     return length + strlcpy(destination + length, source, size - length);
-}
-
-char* strchr ( const char* text, int c )
-{
-    for (; ; text++)
-    {
-        if (*text == (char)c)
-        {
-            return (char*)text;
-        }
-        if (*text == '\0')
-        {
-            return NULL;
-        }
-    }
-}
-
-char* strrchr ( const char* text, int c )
-{
-    const char* found = NULL;
-    for (const char* p = text; ; p++)
-    {
-        if (*p == (char)c)
-        {
-            found = p;
-        }
-        if (*p == '\0')
-        {
-            return (char*)found;
-        }
-    }
 }
 
 char* _strdup ( const char* text, const void* allocator )
