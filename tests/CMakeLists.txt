@@ -17,6 +17,13 @@ function(dmlibc_test name)
     set(DMLIBC_TEST_MODULES ${DMLIBC_TEST_MODULES} PARENT_SCOPE)
 endfunction()
 
+# The shell of the test of system(): it needs nothing but the SAL
+set(DMOD_MODULE_NAME        dmlibc_fake_shell)
+set(DMOD_AUTHOR_NAME        "Patryk Kubiak")
+set(DMOD_STACK_SIZE         1024)
+set(DMOD_PRIORITY           0)
+dmod_add_executable(dmlibc_fake_shell ${PROJECT_VERSION} fake_shell.c)
+
 dmlibc_test(test_dmlibc
     SOURCES stdio_test.c
     GROUPS  dmlibc dmlibc_errno dmlibc_stdio_fmt dmlibc_stdio_scan)

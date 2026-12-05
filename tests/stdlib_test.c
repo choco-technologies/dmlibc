@@ -57,9 +57,12 @@ DMOD_TEST_STEP(system_command)
     DMOD_TEST_EXPECT_TRUE(WIFEXITED(status));
     DMOD_TEST_EXPECT_TRUE(WEXITSTATUS(status) != 0);
 
-    Dmod_SetEnv("DMOD_SHELL", "test_dmlibc_time", 1);       /* a module that returns 0 whatever it is asked */
+    Dmod_SetEnv("DMOD_SHELL", "dmlibc_fake_shell", 1);      /* exits with the number after "exit " */
     status = system("echo");
     DMOD_TEST_EXPECT_EQ(status, 0);
+    status = system("exit 3");
+    DMOD_TEST_EXPECT_TRUE(WIFEXITED(status));
+    DMOD_TEST_EXPECT_EQ(WEXITSTATUS(status), 3);
     Dmod_Unsetenv("DMOD_SHELL");
 }
 
