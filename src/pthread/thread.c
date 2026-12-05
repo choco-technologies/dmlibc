@@ -9,6 +9,7 @@
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
+#include "dmlibc_alloc.h"
 #include "dmosi.h"
 #include "pthread.h"
 
@@ -189,7 +190,7 @@ int pthread_create ( pthread_t* thread, const pthread_attr_t* attr, void* (*star
         detached = attr->detach_state == PTHREAD_CREATE_DETACHED;
     }
 
-    struct dmlibc_pthread* block = Dmod_Malloc(sizeof(*block));
+    struct dmlibc_pthread* block = dmlibc_malloc(sizeof(*block));
     if (block == NULL)
     {
         return ENOMEM;
@@ -281,7 +282,7 @@ pthread_t pthread_self ( void )
         return found;
     }
 
-    struct dmlibc_pthread* foreign = Dmod_Malloc(sizeof(*foreign));
+    struct dmlibc_pthread* foreign = dmlibc_malloc(sizeof(*foreign));
     if (foreign != NULL)
     {
         foreign->thread = current;

@@ -23,6 +23,7 @@ function(dmlibc_group name)
 
     target_include_directories(${name} BEFORE PRIVATE
         ${CMAKE_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/stdio
     )
     target_include_directories(${name}_if INTERFACE
@@ -46,3 +47,10 @@ dmlibc_group(dmlibc_time          time/time.c)
 dmod_link_modules(dmlibc_time dmutc)
 dmlibc_group(dmlibc_time_fmt      time/fmt.c)
 dmod_link_modules(dmlibc_time_fmt dmutc)
+
+dmlibc_group(dmlibc_stdlib        stdlib/stdlib.c)
+dmod_link_modules(dmlibc_stdlib dmosi)
+dmlibc_group(dmlibc_stdlib_conv   stdlib/conv.c)
+dmlibc_group(dmlibc_stdlib_float  stdlib/float.c)
+dmlibc_group(dmlibc_stdlib_algo   stdlib/algo.c)
+dmod_link_modules(dmlibc_stdlib_algo dmosi)

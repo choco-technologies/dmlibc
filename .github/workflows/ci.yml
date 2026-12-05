@@ -40,5 +40,9 @@ jobs:
           export DMOD_DMF_DIR=$(pwd)/build/dmf
           # -m: the dependencies of one group on another (pthread_cond needs pthread_mutex) are looked up in the
           # manifest of the packages built here, not only in the registry, where they are not (yet).
-          dmf-get install -d ${DMOD_DMF_DIR}/test_dmlibc-local.dmd -y -m build/packages/manifest-local.dmm
-          dmod_loader build/dmf/test_dmlibc.dmf
+          # One test module per header family (a test module can require only a few modules).
+          for test in build/dmf/test_dmlibc*.dmf; do
+            echo "=== ${test}"
+            dmf-get install -d ${test%.dmf}-local.dmd -y -m build/packages/manifest-local.dmm
+            dmod_loader ${test}
+          done

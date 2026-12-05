@@ -32,10 +32,14 @@ then lists just `dmlibc_stdio_fmt` (and what that one needs).
 | `dmlibc_pthread_cond` | `pthread.h` | condition variables, read-write locks, barriers | 3.1 kB |
 | `dmlibc_time` | `time.h` | clocks and conversions: `time`, `clock_gettime`, `nanosleep`, `gmtime`, `localtime`, `mktime`, `timegm` (dmutc, `Dmod_GetUptime`) | 3.9 kB |
 | `dmlibc_time_fmt` | `time.h` | `strftime`, `asctime`, `ctime` | 4.1 kB |
+| `dmlibc_stdlib` | `stdlib.h` | `malloc` family, `getenv`/`setenv`, `exit`/`atexit`/`abort`, `abs`, `div` (SAL heap and env, `Dmod_Exit`) | 3.5 kB |
+| `dmlibc_stdlib_conv` | `stdlib.h` | `atoi`, `strtol`, `strtoul`, `strtoll`, `strtoull` | 2.6 kB |
+| `dmlibc_stdlib_float` | `stdlib.h` | `atof`, `strtod`, `strtof`, `strtold` | 3.9 kB |
+| `dmlibc_stdlib_algo` | `stdlib.h` | `rand`/`srand`/`arc4random` (`/dev/rng` when there is one, else dmosi), `qsort`, `bsearch` | 1.4 kB |
 
 Nothing is re-implemented: a `FILE*` is the DMOD file handle, the modules give SAL and dmvfs (`feof`, `ferror`, `fflush`) the names of libc. `dmlibc_stdio` needs `dmvfs`, which is a system module, so `dmod_loader` on x86 cannot run it; the smoke test covers `fmt` and `scan`.
 
-What differs from a hosted libc is described at the top of each header (`include/stdio.h`, `include/pthread.h`, `include/time.h`).
+What differs from a hosted libc is described at the top of each header (`include/stdio.h`, `include/pthread.h`, `include/time.h`, `include/stdlib.h`).
 
 `pthread` is built on dmosi: threads and semaphores. dmosi has no trylock, return values, detach or thread-specific data, so a mutex is a dmosi semaphore plus owner and count, and every thread carries a small control block. The timed variants (`pthread_mutex_timedlock`, `pthread_cond_timedwait`) are next, now that `<time.h>` exists; `pthread_key_*` is not here yet.
 

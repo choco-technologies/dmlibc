@@ -46,3 +46,25 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 
 `strftime` (the "C" locale: `a A b B c C d D e F g G h H I j m M n p r R s S t T u U V w W x X y Y z Z %`),
 `asctime(_r)`, `ctime(_r)`.
+
+## dmlibc_stdlib (`<stdlib.h>`)
+
+`malloc`, `calloc`, `realloc`, `aligned_alloc`, `posix_memalign` (macros of `<stdlib.h>` over `_malloc`, `_calloc`, `_realloc`, `_aligned_alloc`, `_posix_memalign`, which take the allocator as the last argument: the macros pass `DMOD_CURRENT_ALLOCATOR` of the caller, so the memory belongs to the calling module), `free`, `getenv`, `setenv`, `unsetenv`,
+`atexit`, `exit`, `_Exit`, `abort`, `abs`, `labs`, `llabs`, `div`, `ldiv`, `lldiv`.
+`atexit` is a process exit callback of dmosi (`dmosi_process_register_exit_callback`): the handlers run, the last registered first,
+when the process ends, however it ends - `_Exit` and `abort` do not skip them. No errno yet.
+
+## dmlibc_stdlib_conv (`<stdlib.h>`)
+
+`atoi`, `atol`, `atoll`, `strtol`, `strtoul`, `strtoll`, `strtoull`: bases 0 and 2..36, the limit of the type on overflow.
+
+## dmlibc_stdlib_float (`<stdlib.h>`)
+
+`atof`, `strtod`, `strtof`, `strtold`: decimal, `inf`, `infinity`, `nan`; no hexadecimal floats; a few ulp.
+
+## dmlibc_stdlib_algo (`<stdlib.h>`)
+
+`rand`, `srand`, `random`, `srandom`, `rand_r`, `arc4random`, `arc4random_buf`, `arc4random_uniform`, `qsort` (heapsort), `bsearch`.
+The numbers come from the hardware generator when there is one (`/dev/rng` of dmrng, name set by `DMLIBC_RANDOM_DEVICE`),
+else from the system's pseudo-random one (`dmosi_rand32`, `dmosi_rand_bytes`); without a hardware generator not for keys or tokens.
+`srand()` switches `rand()` to a repeatable xorshift32 sequence, `rand_r()` is always that one.
