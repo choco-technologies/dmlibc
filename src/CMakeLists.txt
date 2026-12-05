@@ -16,6 +16,11 @@ function(dmlibc_group name)
 
     dmod_add_library(${name} ${DMOD_MODULE_VERSION} ${ARGN} ${CMAKE_CURRENT_SOURCE_DIR}/group.c)
 
+    # The generated header of every group in one place: dmlibc.dmr ships that directory,
+    # a list of one [origin] per group would outgrow what the .dmr parser accepts.
+    configure_file(${CMAKE_CURRENT_BINARY_DIR}/${name}_defs.h
+                   ${CMAKE_BINARY_DIR}/headers/${name}_defs.h COPYONLY)
+
     target_include_directories(${name} BEFORE PRIVATE
         ${CMAKE_SOURCE_DIR}/include
         ${CMAKE_CURRENT_SOURCE_DIR}/stdio

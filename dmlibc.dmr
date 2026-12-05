@@ -23,7 +23,7 @@ readme=./README.md => ${destination}/${module}/README.md [origin=${repo_dir}/REA
 
 # === Header Files ===
 # Include directory with all headers (public header + generated <module>_defs.h)
-inc=./include => ${destination}/${module}/include [origin=${repo_dir}/include] [origin=${build_dir}/src/dmlibc_stdio_defs.h] [origin=${build_dir}/src/dmlibc_stdio_fmt_defs.h] [origin=${build_dir}/src/dmlibc_stdio_scan_defs.h] [origin=${build_dir}/src/dmlibc_pthread_defs.h] [origin=${build_dir}/src/dmlibc_pthread_mutex_defs.h] [origin=${build_dir}/src/dmlibc_pthread_cond_defs.h] [origin=${build_dir}/src/dmlibc_time_defs.h] [origin=${build_dir}/src/dmlibc_time_fmt_defs.h]
+inc=./include => ${destination}/${module}/include [origin=${repo_dir}/include] [origin=${build_dir}/headers]
 
 # === License ===
 # License file
