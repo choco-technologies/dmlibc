@@ -58,13 +58,12 @@ dmod_dmlibc_string_global_api(1.0, char*,  strncat,  ( char* destination, const 
 dmod_dmlibc_string_global_api(1.0, size_t, strlcat,  ( char* destination, const char* source, size_t size ));
 dmod_dmlibc_string_global_api(1.0, char*,  strchr,   ( const char* text, int c ));
 dmod_dmlibc_string_global_api(1.0, char*,  strrchr,  ( const char* text, int c ));
-dmod_dmlibc_string_global_api(1.0, char*,  strdup,   ( const char* text ));
-dmod_dmlibc_string_global_api(1.0, char*,  strndup,  ( const char* text, size_t limit ));
-dmod_dmlibc_string_global_api(1.0, char*,  strndup_ex,( const char* text, size_t limit, const char* allocator ));
+/* The copy belongs to the module that asked for it (see <stdlib.h>): the allocator is the last argument. */
+dmod_dmlibc_string_global_api(1.0, char*,  _strdup,  ( const char* text, const char* allocator ));
+dmod_dmlibc_string_global_api(1.0, char*,  _strndup, ( const char* text, size_t limit, const char* allocator ));
 
-/* The copy belongs to the module that asked for it (see <stdlib.h>): macros, as Dmod_StrDup() is one. */
-#define strdup(Text)                        Dmod_StrDup(Text)
-#define strndup(Text, Limit)                strndup_ex(Text, Limit, DMOD_CURRENT_ALLOCATOR)
+#define strdup(Text)                        _strdup(Text, DMOD_CURRENT_ALLOCATOR)
+#define strndup(Text, Limit)                _strndup(Text, Limit, DMOD_CURRENT_ALLOCATOR)
 
 /* ---------------------------------------------------------------------------
  *  dmlibc_string_search

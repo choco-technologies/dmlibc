@@ -3,7 +3,6 @@
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
-#include "dmlibc_alloc.h"
 #include "string.h"
 
 size_t strlen ( const char* text )
@@ -157,12 +156,12 @@ char* strrchr ( const char* text, int c )
     }
 }
 
-char* (strdup) ( const char* text )
+char* _strdup ( const char* text, const char* allocator )
 {
-    return text != NULL ? Dmod_StrDupEx(text, DMLIBC_ALLOCATOR) : NULL;
+    return text != NULL ? Dmod_StrDupEx(text, allocator) : NULL;
 }
 
-char* strndup_ex ( const char* text, size_t limit, const char* allocator )
+char* _strndup ( const char* text, size_t limit, const char* allocator )
 {
     if (text == NULL)
     {
@@ -179,9 +178,4 @@ char* strndup_ex ( const char* text, size_t limit, const char* allocator )
         copy[length] = '\0';
     }
     return copy;
-}
-
-char* (strndup) ( const char* text, size_t limit )
-{
-    return strndup_ex(text, limit, DMLIBC_ALLOCATOR);
 }

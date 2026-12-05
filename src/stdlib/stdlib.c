@@ -4,7 +4,6 @@
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
-#include "dmlibc_alloc.h"
 #include "stdlib.h"
 
 #define MAX_EXIT_HANDLERS   32
@@ -13,20 +12,17 @@
  *  Memory
  * ------------------------------------------------------------------------- */
 
-/*
- * The allocation functions take the allocator (the owner the memory is tagged with) from the caller:
- * <stdlib.h> turns malloc(), calloc(), realloc(), aligned_alloc() and posix_memalign() into calls
- * of the *_ex() functions below (malloc() into Dmod_MallocEx()) with DMOD_CURRENT_ALLOCATOR of the
- * code that wrote the call. The plain functions are for taking an address and for code without
- * a module name: they tag the memory with the running process.
- */
-
 static bool is_power_of_two(size_t value)
 {
     return value != 0 && (value & (value - 1)) == 0;
 }
 
-void* calloc_ex ( size_t count, size_t size, const char* allocator )
+void* _malloc ( size_t size, const char* allocator )
+{
+    return Dmod_MallocEx(size, allocator);
+}
+
+void* _calloc ( size_t count, size_t size, const char* allocator )
 {
     if (size != 0 && count > SIZE_MAX / size)
     {
@@ -41,7 +37,7 @@ void* calloc_ex ( size_t count, size_t size, const char* allocator )
     return memory;
 }
 
-void* realloc_ex ( void* ptr, size_t size, const char* allocator )
+void* _realloc ( void* ptr, size_t size, const char* allocator )
 {
     if (size == 0)
     {
@@ -51,12 +47,20 @@ void* realloc_ex ( void* ptr, size_t size, const char* allocator )
     return ptr == NULL ? Dmod_MallocEx(size, allocator) : Dmod_ReallocEx(ptr, size, allocator);
 }
 
-void* aligned_alloc_ex ( size_t alignment, size_t size, const char* allocator )
+void free ( void* ptr )
+{
+    if (ptr != NULL)
+    {
+        Dmod_Free(ptr);
+    }
+}
+
+void* _aligned_alloc ( size_t alignment, size_t size, const char* allocator )
 {
     return is_power_of_two(alignment) ? Dmod_AlignedMallocEx(size, alignment, allocator) : NULL;
 }
 
-int posix_memalign_ex ( void** result, size_t alignment, size_t size, const char* allocator )
+int _posix_memalign ( void** result, size_t alignment, size_t size, const char* allocator )
 {
     /* The alignment of posix_memalign() is a power of two and a multiple of sizeof(void*). */
     if (result == NULL || !is_power_of_two(alignment) || alignment < sizeof(void*))
@@ -70,40 +74,6 @@ int posix_memalign_ex ( void** result, size_t alignment, size_t size, const char
     }
     *result = memory;
     return 0;
-}
-
-/* The names in parentheses: <stdlib.h> defines function-like macros of the same names. */
-void* (malloc) ( size_t size )
-{
-    return Dmod_MallocEx(size, DMLIBC_ALLOCATOR);
-}
-
-void* (calloc) ( size_t count, size_t size )
-{
-    return calloc_ex(count, size, DMLIBC_ALLOCATOR);
-}
-
-void* (realloc) ( void* ptr, size_t size )
-{
-    return realloc_ex(ptr, size, DMLIBC_ALLOCATOR);
-}
-
-void (free) ( void* ptr )
-{
-    if (ptr != NULL)
-    {
-        Dmod_Free(ptr);
-    }
-}
-
-void* (aligned_alloc) ( size_t alignment, size_t size )
-{
-    return aligned_alloc_ex(alignment, size, DMLIBC_ALLOCATOR);
-}
-
-int (posix_memalign) ( void** result, size_t alignment, size_t size )
-{
-    return posix_memalign_ex(result, alignment, size, DMLIBC_ALLOCATOR);
 }
 
 /* ---------------------------------------------------------------------------

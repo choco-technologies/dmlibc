@@ -52,29 +52,24 @@ typedef struct { long long quot; long long rem; } lldiv_t;
  *  dmlibc_stdlib: memory, environment, process, integer arithmetic
  * ------------------------------------------------------------------------- */
 
-dmod_dmlibc_stdlib_global_api(1.0, void*, malloc,         ( size_t size ));
-dmod_dmlibc_stdlib_global_api(1.0, void*, calloc,         ( size_t count, size_t size ));
-dmod_dmlibc_stdlib_global_api(1.0, void*, realloc,        ( void* ptr, size_t size ));
-dmod_dmlibc_stdlib_global_api(1.0, void,  free,           ( void* ptr ));
-dmod_dmlibc_stdlib_global_api(1.0, void*, aligned_alloc,  ( size_t alignment, size_t size ));
-dmod_dmlibc_stdlib_global_api(1.0, int,   posix_memalign, ( void** result, size_t alignment, size_t size ));
-/* The same with the owner of the memory given: what the macros below call. */
-dmod_dmlibc_stdlib_global_api(1.0, void*, calloc_ex,         ( size_t count, size_t size, const char* allocator ));
-dmod_dmlibc_stdlib_global_api(1.0, void*, realloc_ex,        ( void* ptr, size_t size, const char* allocator ));
-dmod_dmlibc_stdlib_global_api(1.0, void*, aligned_alloc_ex,  ( size_t alignment, size_t size, const char* allocator ));
-dmod_dmlibc_stdlib_global_api(1.0, int,   posix_memalign_ex, ( void** result, size_t alignment, size_t size, const char* allocator ));
-
 /*
  * Memory belongs to the module that allocated it (Dmod_FreeModule() takes back what a module
- * leaves), so the owner has to be the module of the *caller*, which only the caller's own
- * compilation knows: DMOD_CURRENT_ALLOCATOR. Hence macros, as Dmod_Malloc() itself is one.
- * (Take the address of a function with (malloc): the plain function tags with the running process.)
+ * leaves), so the allocator has to be the one of the *caller*, which only the caller's own
+ * compilation knows: DMOD_CURRENT_ALLOCATOR. The functions take it as the last argument and
+ * malloc() & co are macros that pass it, as Dmod_Malloc() is.
  */
-#define malloc(Size)                        Dmod_Malloc(Size)
-#define calloc(Count, Size)                 calloc_ex(Count, Size, DMOD_CURRENT_ALLOCATOR)
-#define realloc(Ptr, Size)                  realloc_ex(Ptr, Size, DMOD_CURRENT_ALLOCATOR)
-#define aligned_alloc(Alignment, Size)      aligned_alloc_ex(Alignment, Size, DMOD_CURRENT_ALLOCATOR)
-#define posix_memalign(Result, Alignment, Size) posix_memalign_ex(Result, Alignment, Size, DMOD_CURRENT_ALLOCATOR)
+dmod_dmlibc_stdlib_global_api(1.0, void*, _malloc,         ( size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, _calloc,         ( size_t count, size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, _realloc,        ( void* ptr, size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, _aligned_alloc,  ( size_t alignment, size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, int,   _posix_memalign, ( void** result, size_t alignment, size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void,  free,            ( void* ptr ));
+
+#define malloc(Size)                            _malloc(Size, DMOD_CURRENT_ALLOCATOR)
+#define calloc(Count, Size)                     _calloc(Count, Size, DMOD_CURRENT_ALLOCATOR)
+#define realloc(Ptr, Size)                      _realloc(Ptr, Size, DMOD_CURRENT_ALLOCATOR)
+#define aligned_alloc(Alignment, Size)          _aligned_alloc(Alignment, Size, DMOD_CURRENT_ALLOCATOR)
+#define posix_memalign(Result, Alignment, Size) _posix_memalign(Result, Alignment, Size, DMOD_CURRENT_ALLOCATOR)
 
 dmod_dmlibc_stdlib_global_api(1.0, char*, getenv,         ( const char* name ));
 dmod_dmlibc_stdlib_global_api(1.0, int,   setenv,         ( const char* name, const char* value, int overwrite ));
