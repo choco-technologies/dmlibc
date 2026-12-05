@@ -15,8 +15,8 @@
  *    and the allocation functions return NULL, without any error number.
  *  - atexit() handlers belong to the process that registered them (up to 32 in all) and run
  *    when that process calls exit(). abort() is exit(134).
- *  - Memory is the SAL's, tagged for the calling process, so what a process leaves is
- *    reclaimed with it. aligned_alloc() and posix_memalign() memory is freed with free().
+ *  - Memory is the SAL's, tagged with the module that called malloc() (they are macros, see
+ *    below), so what a module leaves is reclaimed with it. aligned_alloc() and posix_memalign() memory is freed with free().
  *  - rand() and arc4random() draw from the hardware generator when the board has one (the
  *    /dev/rng device of dmrng) and from the system's pseudo-random one (dmosi_rand32()) when not. srand() switches it to a repeatable xorshift32 sequence from that
  *    seed; this state is one for the whole system, not one per process. rand_r() is always
@@ -58,6 +58,23 @@ dmod_dmlibc_stdlib_global_api(1.0, void*, realloc,        ( void* ptr, size_t si
 dmod_dmlibc_stdlib_global_api(1.0, void,  free,           ( void* ptr ));
 dmod_dmlibc_stdlib_global_api(1.0, void*, aligned_alloc,  ( size_t alignment, size_t size ));
 dmod_dmlibc_stdlib_global_api(1.0, int,   posix_memalign, ( void** result, size_t alignment, size_t size ));
+/* The same with the owner of the memory given: what the macros below call. */
+dmod_dmlibc_stdlib_global_api(1.0, void*, calloc_ex,         ( size_t count, size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, realloc_ex,        ( void* ptr, size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, void*, aligned_alloc_ex,  ( size_t alignment, size_t size, const char* allocator ));
+dmod_dmlibc_stdlib_global_api(1.0, int,   posix_memalign_ex, ( void** result, size_t alignment, size_t size, const char* allocator ));
+
+/*
+ * Memory belongs to the module that allocated it (Dmod_FreeModule() takes back what a module
+ * leaves), so the owner has to be the module of the *caller*, which only the caller's own
+ * compilation knows: DMOD_CURRENT_ALLOCATOR. Hence macros, as Dmod_Malloc() itself is one.
+ * (Take the address of a function with (malloc): the plain function tags with the running process.)
+ */
+#define malloc(Size)                        Dmod_Malloc(Size)
+#define calloc(Count, Size)                 calloc_ex(Count, Size, DMOD_CURRENT_ALLOCATOR)
+#define realloc(Ptr, Size)                  realloc_ex(Ptr, Size, DMOD_CURRENT_ALLOCATOR)
+#define aligned_alloc(Alignment, Size)      aligned_alloc_ex(Alignment, Size, DMOD_CURRENT_ALLOCATOR)
+#define posix_memalign(Result, Alignment, Size) posix_memalign_ex(Result, Alignment, Size, DMOD_CURRENT_ALLOCATOR)
 
 dmod_dmlibc_stdlib_global_api(1.0, char*, getenv,         ( const char* name ));
 dmod_dmlibc_stdlib_global_api(1.0, int,   setenv,         ( const char* name, const char* value, int overwrite ));
