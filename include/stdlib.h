@@ -8,7 +8,7 @@
  *   dmlibc_stdlib        memory, environment, exit/atexit/abort, abs/div
  *   dmlibc_stdlib_conv   integer conversions: atoi, strtol, strtoull, ...
  *   dmlibc_stdlib_float  floating point conversions: atof, strtod, strtof, strtold
- *   dmlibc_stdlib_algo   rand/srand, qsort, bsearch
+ *   dmlibc_stdlib_algo   rand/srand/arc4random, qsort, bsearch
  *
  * Differences from a hosted libc worth knowing:
  *  - There is no errno yet: the strto* functions clamp to the limits of the type on overflow
@@ -17,11 +17,14 @@
  *    when that process calls exit(). abort() is exit(134).
  *  - Memory is the SAL's, tagged for the calling process, so what a process leaves is
  *    reclaimed with it. aligned_alloc() and posix_memalign() memory is freed with free().
- *  - rand() has one state for the whole system, not one per process.
+ *  - rand() draws from the system's generator (dmosi_rand32(), seeded by the platform; not
+ *    for keys or tokens). srand() switches it to a repeatable xorshift32 sequence from that
+ *    seed; this state is one for the whole system, not one per process. rand_r() is always
+ *    the repeatable one.
  *  - strtod() and friends do not parse hexadecimal floats and are good to a few ulp, not
  *    correctly rounded. strtold() is as precise as double.
  *  - Not here: system(), mblen/wcstombs and the other wide/multibyte functions, qsort_r,
- *    random/drand48, putenv, realpath, mkstemp.
+ *    drand48, putenv, realpath, mkstemp.
  */
 
 #include "dmod.h"
@@ -100,6 +103,13 @@ dmod_dmlibc_stdlib_float_global_api(1.0, long double, strtold, ( const char* tex
 dmod_dmlibc_stdlib_algo_global_api(1.0, int,   rand,    ( void ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, void,  srand,   ( unsigned seed ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, int,   rand_r,  ( unsigned* seed ));
+dmod_dmlibc_stdlib_algo_global_api(1.0, long,  random,  ( void ));
+dmod_dmlibc_stdlib_algo_global_api(1.0, void,  srandom, ( unsigned seed ));
+
+/* The system's generator (dmosi). Like rand() without srand(): pseudo-random, not for keys or tokens. */
+dmod_dmlibc_stdlib_algo_global_api(1.0, uint32_t, arc4random,         ( void ));
+dmod_dmlibc_stdlib_algo_global_api(1.0, void,     arc4random_buf,     ( void* buffer, size_t size ));
+dmod_dmlibc_stdlib_algo_global_api(1.0, uint32_t, arc4random_uniform, ( uint32_t upper_bound ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, void,  qsort,   ( void* base, size_t count, size_t size, int (*compare)(const void*, const void*) ));
 dmod_dmlibc_stdlib_algo_global_api(1.0, void*, bsearch, ( const void* key, const void* base, size_t count, size_t size, int (*compare)(const void*, const void*) ));
 

@@ -63,4 +63,5 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 
 ## dmlibc_stdlib_algo (`<stdlib.h>`)
 
-`rand`, `srand`, `rand_r` (xorshift32), `qsort` (heapsort), `bsearch`.
+`rand`, `srand`, `random`, `srandom`, `rand_r`, `arc4random`, `arc4random_buf`, `arc4random_uniform`, `qsort` (heapsort), `bsearch`.
+The numbers are the system's (`dmosi_rand32`, `dmosi_rand_bytes`); `srand()` switches `rand()` to a repeatable xorshift32 sequence, `rand_r()` is always that one. Not for keys or tokens.

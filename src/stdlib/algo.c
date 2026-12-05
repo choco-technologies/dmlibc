@@ -3,14 +3,19 @@
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
+#include "dmosi.h"
 #include "stdlib.h"
 
 /* ---------------------------------------------------------------------------
- *  rand: xorshift32 (the generator is a 32-bit word: Cortex-M has no 64-bit atomics).
- *  One state for the whole system; srand(1) is the start, as the standard has it.
+ *  rand
+ *
+ *  The numbers come from the system's generator (dmosi_rand32(), seeded by the platform),
+ *  unless the program asks for a repeatable sequence with srand(): then rand() is a
+ *  xorshift32 started from that seed, as the standard has it. One state for the whole system.
  * ------------------------------------------------------------------------- */
 
-static uint32_t g_state = 1;
+static uint32_t g_state = 0;
+static int g_seeded = 0;
 
 static uint32_t step(uint32_t x)
 {
@@ -24,17 +29,32 @@ void srand ( unsigned seed )
 {
     /* Zero is the one state xorshift never leaves. */
     __atomic_store_n(&g_state, seed != 0 ? seed : 0x9e3779b9u, __ATOMIC_RELAXED);
+    __atomic_store_n(&g_seeded, 1, __ATOMIC_RELEASE);
 }
 
 int rand ( void )
 {
+    if (__atomic_load_n(&g_seeded, __ATOMIC_ACQUIRE) == 0)
+    {
+        return (int)(dmosi_rand32() >> 1);      /* 31 bits: 0..RAND_MAX */
+    }
     uint32_t state = __atomic_load_n(&g_state, __ATOMIC_RELAXED);
     uint32_t next;
     do
     {
         next = step(state);
     } while (!__atomic_compare_exchange_n(&g_state, &state, next, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED));
-    return (int)(next >> 1);        /* 31 bits: 0..RAND_MAX */
+    return (int)(next >> 1);
+}
+
+long random ( void )
+{
+    return rand();
+}
+
+void srandom ( unsigned seed )
+{
+    srand(seed);
 }
 
 int rand_r ( unsigned* seed )
@@ -46,6 +66,35 @@ int rand_r ( unsigned* seed )
     uint32_t next = step(*seed != 0 ? *seed : 0x9e3779b9u);
     *seed = next;
     return (int)(next >> 1);
+}
+
+uint32_t arc4random ( void )
+{
+    return dmosi_rand32();
+}
+
+void arc4random_buf ( void* buffer, size_t size )
+{
+    if (buffer != NULL)
+    {
+        dmosi_rand_bytes(buffer, size);
+    }
+}
+
+uint32_t arc4random_uniform ( uint32_t upper_bound )
+{
+    if (upper_bound < 2)
+    {
+        return 0;
+    }
+    /* Throw away the values below 2^32 mod bound, so that every result is equally likely. */
+    uint32_t minimum = (uint32_t)(0u - upper_bound) % upper_bound;
+    uint32_t value = dmosi_rand32();
+    while (value < minimum)
+    {
+        value = dmosi_rand32();
+    }
+    return value % upper_bound;
 }
 
 /* ---------------------------------------------------------------------------
