@@ -59,6 +59,8 @@ dmlibc_group(dmlibc_stdlib_conv   stdlib/conv.c)
 dmlibc_group(dmlibc_stdlib_float  stdlib/float.c)
 dmlibc_group(dmlibc_stdlib_algo   stdlib/algo.c)
 dmod_link_modules(dmlibc_stdlib_algo dmosi)
+dmlibc_group(dmlibc_stdlib_system stdlib/system.c)
+dmod_link_modules(dmlibc_stdlib_system dmosi)
 
 dmlibc_group(dmlibc_ctype         ctype/ctype.c)
 

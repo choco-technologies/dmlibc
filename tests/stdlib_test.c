@@ -43,6 +43,29 @@ DMOD_TEST_STEP(errno_is_set)
     DMOD_TEST_EXPECT_EQ(small[7], '\0');
 }
 
+DMOD_TEST_STEP(system_command)
+{
+    Dmod_Unsetenv("DMOD_SHELL");
+    DMOD_TEST_EXPECT_EQ(system(NULL), 0);                   /* no shell */
+    errno = 0;
+    DMOD_TEST_EXPECT_EQ(system("echo"), -1);
+    DMOD_TEST_EXPECT_EQ(errno, ENOENT);
+
+    Dmod_SetEnv("DMOD_SHELL", "dmlibc_no_such_shell", 1);
+    DMOD_TEST_EXPECT_EQ(system(NULL), 1);
+    int status = system("echo");                            /* the module cannot be loaded */
+    DMOD_TEST_EXPECT_TRUE(WIFEXITED(status));
+    DMOD_TEST_EXPECT_TRUE(WEXITSTATUS(status) != 0);
+
+    Dmod_SetEnv("DMOD_SHELL", "dmlibc_fake_shell", 1);      /* exits with the number after "exit " */
+    status = system("echo");
+    DMOD_TEST_EXPECT_EQ(status, 0);
+    status = system("exit 3");
+    DMOD_TEST_EXPECT_TRUE(WIFEXITED(status));
+    DMOD_TEST_EXPECT_EQ(WEXITSTATUS(status), 3);
+    Dmod_Unsetenv("DMOD_SHELL");
+}
+
 DMOD_TEST_STEP(memory_functions)
 {
     unsigned char* zeroed = calloc(16, 1);

@@ -17,6 +17,7 @@ dmlibc_stdlib https://github.com/choco-technologies/dmlibc/releases/download/v<v
 dmlibc_stdlib_conv https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdlib_conv-v<version>-<arch_name>.zip
 dmlibc_stdlib_float https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdlib_float-v<version>-<arch_name>.zip
 dmlibc_stdlib_algo https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdlib_algo-v<version>-<arch_name>.zip
+dmlibc_stdlib_system https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdlib_system-v<version>-<arch_name>.zip
 dmlibc_ctype https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_ctype-v<version>-<arch_name>.zip
 dmlibc_string_mem https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_string_mem-v<version>-<arch_name>.zip
 dmlibc_string https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_string-v<version>-<arch_name>.zip

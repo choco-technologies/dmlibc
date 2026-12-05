@@ -17,6 +17,13 @@ function(dmlibc_test name)
     set(DMLIBC_TEST_MODULES ${DMLIBC_TEST_MODULES} PARENT_SCOPE)
 endfunction()
 
+# The shell of the test of system(): it needs nothing but the SAL
+set(DMOD_MODULE_NAME        dmlibc_fake_shell)
+set(DMOD_AUTHOR_NAME        "Patryk Kubiak")
+set(DMOD_STACK_SIZE         1024)
+set(DMOD_PRIORITY           0)
+dmod_add_executable(dmlibc_fake_shell ${PROJECT_VERSION} fake_shell.c)
+
 dmlibc_test(test_dmlibc
     SOURCES stdio_test.c
     GROUPS  dmlibc dmlibc_errno dmlibc_stdio_fmt dmlibc_stdio_scan)
@@ -37,7 +44,7 @@ dmlibc_test(test_dmlibc_posix
     GROUPS  dmlibc dmlibc_errno dmlibc_posix dmlibc_string_mem dmlibc_string)
 dmlibc_test(test_dmlibc_stdlib
     SOURCES stdlib_test.c
-    GROUPS  dmlibc dmlibc_errno dmlibc_stdlib dmlibc_stdlib_conv dmlibc_stdlib_float dmlibc_stdlib_algo)
+    GROUPS  dmlibc dmlibc_errno dmlibc_stdlib dmlibc_stdlib_conv dmlibc_stdlib_float dmlibc_stdlib_algo dmlibc_stdlib_system)
 
 # Register the test module with ctest - this replays the same two steps CI
 # runs (see .github/templates/ci.yml.template): install the test module's
