@@ -1,6 +1,8 @@
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod_test.h"
 #include "stdlib.h"
+#include "errno.h"
+#include "string.h"
 #include <limits.h>
 
 static int compare_ints(const void* a, const void* b)
@@ -19,6 +21,26 @@ DMOD_TEST_STEP(atexit_registers)
 {
     DMOD_TEST_EXPECT_TRUE(atexit(at_exit_handler) == 0);
     DMOD_TEST_EXPECT_TRUE(atexit(NULL) != 0);
+}
+
+DMOD_TEST_STEP(errno_is_set)
+{
+    errno = 0;
+    DMOD_TEST_EXPECT_TRUE(strtol("99999999999999999999999", NULL, 10) == LONG_MAX);
+    DMOD_TEST_EXPECT_EQ(errno, ERANGE);
+    errno = 0;
+    DMOD_TEST_EXPECT_EQ(strtol("42", NULL, 10), 42);
+    DMOD_TEST_EXPECT_EQ(errno, 0);                      /* a call that succeeds leaves it alone */
+    DMOD_TEST_EXPECT_TRUE(calloc(SIZE_MAX, 2) == NULL);
+    DMOD_TEST_EXPECT_EQ(errno, ENOMEM);
+    DMOD_TEST_EXPECT_TRUE(aligned_alloc(3, 8) == NULL);
+    DMOD_TEST_EXPECT_EQ(errno, EINVAL);
+    DMOD_TEST_EXPECT_TRUE(strcmp(strerror(ENOENT), "No such file or directory") == 0);
+    DMOD_TEST_EXPECT_TRUE(strcmp(strerror(0), "Success") == 0);
+    DMOD_TEST_EXPECT_TRUE(strcmp(strerror(9999), "Unknown error") == 0);
+    char small[8];
+    DMOD_TEST_EXPECT_EQ(strerror_r(ENOENT, small, sizeof(small)), ERANGE);
+    DMOD_TEST_EXPECT_EQ(small[7], '\0');
 }
 
 DMOD_TEST_STEP(memory_functions)

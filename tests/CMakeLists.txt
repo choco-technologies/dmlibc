@@ -19,10 +19,10 @@ endfunction()
 
 dmlibc_test(test_dmlibc
     SOURCES stdio_test.c
-    GROUPS  dmlibc dmlibc_stdio_fmt dmlibc_stdio_scan)
+    GROUPS  dmlibc dmlibc_errno dmlibc_stdio_fmt dmlibc_stdio_scan)
 dmlibc_test(test_dmlibc_pthread
     SOURCES pthread_test.c
-    GROUPS  dmlibc dmlibc_pthread dmlibc_pthread_mutex dmlibc_pthread_cond)
+    GROUPS  dmlibc dmlibc_errno dmlibc_pthread dmlibc_pthread_mutex dmlibc_pthread_cond)
 dmlibc_test(test_dmlibc_time
     SOURCES time_test.c
     GROUPS  dmlibc dmlibc_time dmlibc_time_fmt)
@@ -31,10 +31,10 @@ dmlibc_test(test_dmlibc_ctype
     GROUPS  dmlibc dmlibc_ctype)
 dmlibc_test(test_dmlibc_string
     SOURCES string_test.c
-    GROUPS  dmlibc dmlibc_stdlib dmlibc_string_mem dmlibc_string dmlibc_string_search)
+    GROUPS  dmlibc dmlibc_errno dmlibc_stdlib dmlibc_string_mem dmlibc_string dmlibc_string_search)
 dmlibc_test(test_dmlibc_stdlib
     SOURCES stdlib_test.c
-    GROUPS  dmlibc dmlibc_stdlib dmlibc_stdlib_conv dmlibc_stdlib_float dmlibc_stdlib_algo)
+    GROUPS  dmlibc dmlibc_errno dmlibc_stdlib dmlibc_stdlib_conv dmlibc_stdlib_float dmlibc_stdlib_algo)
 
 # Register the test module with ctest - this replays the same two steps CI
 # runs (see .github/templates/ci.yml.template): install the test module's

@@ -11,6 +11,7 @@ dmlibc_pthread_mutex https://github.com/choco-technologies/dmlibc/releases/downl
 dmlibc_pthread_cond https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_pthread_cond-v<version>-<arch_name>.zip
 dmlibc_time https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_time-v<version>-<arch_name>.zip
 dmlibc_time_fmt https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_time_fmt-v<version>-<arch_name>.zip
+dmlibc_errno https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_errno-v<version>-<arch_name>.zip
 dmlibc_stdlib https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdlib-v<version>-<arch_name>.zip
 dmlibc_stdlib_conv https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdlib_conv-v<version>-<arch_name>.zip
 dmlibc_stdlib_float https://github.com/choco-technologies/dmlibc/releases/download/v<version>/dmlibc_stdlib_float-v<version>-<arch_name>.zip

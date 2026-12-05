@@ -11,8 +11,9 @@
  *   dmlibc_stdlib_algo   rand/srand/arc4random, qsort, bsearch
  *
  * Differences from a hosted libc worth knowing:
- *  - There is no errno yet: the strto* functions clamp to the limits of the type on overflow
- *    and the allocation functions return NULL, without any error number.
+ *  - errno (<errno.h>, dmlibc_errno): the allocation functions set ENOMEM (aligned_alloc: EINVAL for a bad
+ *    alignment) and strtol & co ERANGE on overflow, where they clamp to the limits of the type, and EINVAL
+ *    for a base that does not exist. strtod() and friends do not set it.
  *  - atexit() registers a process exit callback of dmosi: the handlers run, the last registered
  *    first, when the process ends - by exit(), by returning from main or when it is killed - and
  *    before its module is unloaded. So _Exit() and abort() (exit(134)) run them too.

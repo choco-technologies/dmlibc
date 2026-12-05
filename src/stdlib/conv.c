@@ -5,6 +5,7 @@
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
 #include "stdlib.h"
+#include "errno.h"
 #include <limits.h>
 
 static bool is_space(char c)
@@ -97,11 +98,16 @@ static long long signed_result(const char* text, char** end, int base, long long
     unsigned long long magnitude;
     if (!scan(text, end, base, &negative, &magnitude, &overflow))
     {
+        if (base == 1 || base < 0 || base > 36)
+        {
+            errno = EINVAL;
+        }
         return 0;
     }
     unsigned long long limit = negative ? (unsigned long long)0 - (unsigned long long)minimum : (unsigned long long)maximum;
     if (overflow || magnitude > limit)
     {
+        errno = ERANGE;
         return negative ? minimum : maximum;
     }
     return negative ? (long long)((unsigned long long)0 - magnitude) : (long long)magnitude;
@@ -113,10 +119,15 @@ static unsigned long long unsigned_result(const char* text, char** end, int base
     unsigned long long magnitude;
     if (!scan(text, end, base, &negative, &magnitude, &overflow))
     {
+        if (base == 1 || base < 0 || base > 36)
+        {
+            errno = EINVAL;
+        }
         return 0;
     }
     if (overflow || magnitude > maximum)
     {
+        errno = ERANGE;
         return maximum;
     }
     return negative ? (unsigned long long)0 - magnitude : magnitude;

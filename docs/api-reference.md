@@ -23,7 +23,7 @@ Formatting is done by the SAL (`Dmod_VFPrintf`, `Dmod_VSnPrintf`).
 
 `pthread_attr_init/destroy/setstacksize/getstacksize/setdetachstate/getdetachstate/setschedparam/getschedparam`,
 `pthread_create`, `pthread_join`, `pthread_detach`, `pthread_self`, `pthread_equal`, `pthread_exit`, `sched_yield`.
-Functions return the error number and do not touch errno.
+Functions return the error number and do not touch errno (the numbers are those of `<errno.h>`).
 
 ## dmlibc_pthread_mutex (`<pthread.h>`)
 
@@ -47,16 +47,24 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 `strftime` (the "C" locale: `a A b B c C d D e F g G h H I j m M n p r R s S t T u U V w W x X y Y z Z %`),
 `asctime(_r)`, `ctime(_r)`.
 
+## dmlibc_errno (`<errno.h>`, `<string.h>`, `<stdio.h>`)
+
+`errno` (a macro: `(*__dmlibc_errno())`), `strerror`, `strerror_r` (the XSI one), `perror`.
+The error numbers are those of the platform's own `<errno.h>` (newlib, glibc): what dmod and dmosi return as `-ENOENT`.
+errno is the error number of the calling thread, kept by dmosi (`dmosi_thread_get_errno_ptr`): every thread has its own, 0 at the start.
+A call that succeeds does not change it.
+
 ## dmlibc_stdlib (`<stdlib.h>`)
 
 `malloc`, `calloc`, `realloc`, `aligned_alloc`, `posix_memalign` (macros of `<stdlib.h>` over `_malloc`, `_calloc`, `_realloc`, `_aligned_alloc`, `_posix_memalign`, which take the allocator as the last argument: the macros pass `DMOD_CURRENT_ALLOCATOR` of the caller, so the memory belongs to the calling module), `free`, `getenv`, `setenv`, `unsetenv`,
 `atexit`, `exit`, `_Exit`, `abort`, `abs`, `labs`, `llabs`, `div`, `ldiv`, `lldiv`.
 `atexit` is a process exit callback of dmosi (`dmosi_process_register_exit_callback`): the handlers run, the last registered first,
-when the process ends, however it ends - `_Exit` and `abort` do not skip them. No errno yet.
+when the process ends, however it ends - `_Exit` and `abort` do not skip them.
+The allocation functions set `ENOMEM` (`aligned_alloc`: `EINVAL` for a bad alignment).
 
 ## dmlibc_stdlib_conv (`<stdlib.h>`)
 
-`atoi`, `atol`, `atoll`, `strtol`, `strtoul`, `strtoll`, `strtoull`: bases 0 and 2..36, the limit of the type on overflow.
+`atoi`, `atol`, `atoll`, `strtol`, `strtoul`, `strtoll`, `strtoull`: bases 0 and 2..36, the limit of the type and `ERANGE` on overflow, `EINVAL` for a base that does not exist.
 
 ## dmlibc_stdlib_float (`<stdlib.h>`)
 
