@@ -46,3 +46,21 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 
 `strftime` (the "C" locale: `a A b B c C d D e F g G h H I j m M n p r R s S t T u U V w W x X y Y z Z %`),
 `asctime(_r)`, `ctime(_r)`.
+
+## dmlibc_stdlib (`<stdlib.h>`)
+
+`malloc`, `calloc`, `realloc`, `free`, `aligned_alloc`, `posix_memalign`, `getenv`, `setenv`, `unsetenv`,
+`atexit`, `exit`, `_Exit`, `abort`, `abs`, `labs`, `llabs`, `div`, `ldiv`, `lldiv`.
+`atexit` handlers are kept per process (32 in all). No errno yet.
+
+## dmlibc_stdlib_conv (`<stdlib.h>`)
+
+`atoi`, `atol`, `atoll`, `strtol`, `strtoul`, `strtoll`, `strtoull`: bases 0 and 2..36, the limit of the type on overflow.
+
+## dmlibc_stdlib_float (`<stdlib.h>`)
+
+`atof`, `strtod`, `strtof`, `strtold`: decimal, `inf`, `infinity`, `nan`; no hexadecimal floats; a few ulp.
+
+## dmlibc_stdlib_algo (`<stdlib.h>`)
+
+`rand`, `srand`, `rand_r` (xorshift32), `qsort` (heapsort), `bsearch`.

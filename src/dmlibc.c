@@ -12,7 +12,9 @@
 int dmod_init(const Dmod_Config_t *Config)
 {
     (void)Config;
-    return 0;
+    /* Touches one import of the SAL: the tools that read a module for another
+     * architecture (todmd) refuse a module that has none. */
+    return Dmod_IsFunctionConnected(Dmod_GetUptime) ? 0 : -1;
 }
 
 int dmod_deinit(void)

@@ -41,3 +41,8 @@ dmlibc_group(dmlibc_time          time/time.c)
 dmod_link_modules(dmlibc_time dmutc)
 dmlibc_group(dmlibc_time_fmt      time/fmt.c)
 dmod_link_modules(dmlibc_time_fmt dmutc)
+
+dmlibc_group(dmlibc_stdlib        stdlib/stdlib.c)
+dmlibc_group(dmlibc_stdlib_conv   stdlib/conv.c)
+dmlibc_group(dmlibc_stdlib_float  stdlib/float.c)
+dmlibc_group(dmlibc_stdlib_algo   stdlib/algo.c)

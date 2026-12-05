@@ -38,5 +38,9 @@ jobs:
       - name: Run tests with dmod_loader
         run: |
           export DMOD_DMF_DIR=$(pwd)/build/dmf
-          dmf-get install -d ${DMOD_DMF_DIR}/test_dmlibc-local.dmd -y
-          dmod_loader build/dmf/test_dmlibc.dmf
+          # One test module per header family (a test module can require only a few modules).
+          for test in build/dmf/test_dmlibc*.dmf; do
+            echo "=== ${test}"
+            dmf-get install -d ${test%.dmf}-local.dmd -y
+            dmod_loader ${test}
+          done
