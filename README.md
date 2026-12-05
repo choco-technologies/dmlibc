@@ -19,7 +19,7 @@ and the generated `*_defs.h` of all the groups. An application does
 dmod_link_modules(my_app dmlibc)
 ```
 
-includes `<stdio.h>` and calls `snprintf()`; the `.dmd` of the application
+includes `<stdio.h>` (or `<pthread.h>`) and calls `snprintf()`; the `.dmd` of the application
 then lists just `dmlibc_stdio_fmt` (and what that one needs).
 
 | Module | Header | Contents | Size (cortex-m7) |
@@ -27,10 +27,15 @@ then lists just `dmlibc_stdio_fmt` (and what that one needs).
 | `dmlibc_stdio` | `stdio.h` | streams: `fopen`, `fread`, `fgets`, `fseek`, `fflush`, `feof`, `remove`, ... (`stdin`/`stdout`/`stderr`/`stdlog` are `DMOD_STDIN/OUT/ERR/LOG`) | 3.3 kB |
 | `dmlibc_stdio_fmt` | `stdio.h` | `printf` family (the SAL formatter) | 1.1 kB |
 | `dmlibc_stdio_scan` | `stdio.h` | `scanf`, `sscanf`, `vscanf`, `vsscanf` (the SAL scanner) | 0.7 kB |
+| `dmlibc_pthread` | `pthread.h`, `sched.h` | threads: `pthread_create/join/detach/self/exit`, attributes, `sched_yield` | 2.9 kB |
+| `dmlibc_pthread_mutex` | `pthread.h` | mutexes (normal, recursive, errorcheck, trylock), `pthread_once` | 1.8 kB |
+| `dmlibc_pthread_cond` | `pthread.h` | condition variables, read-write locks, barriers | 3.1 kB |
 
 Nothing is re-implemented: a `FILE*` is the DMOD file handle, the modules give SAL and dmvfs (`feof`, `ferror`, `fflush`) the names of libc. `dmlibc_stdio` needs `dmvfs`, which is a system module, so `dmod_loader` on x86 cannot run it; the smoke test covers `fmt` and `scan`.
 
-What differs from a hosted libc is described at the top of `include/stdio.h`.
+What differs from a hosted libc is described at the top of each header (`include/stdio.h`, `include/pthread.h`).
+
+`pthread` is built on dmosi: threads and semaphores. dmosi has no trylock, return values, detach or thread-specific data, so a mutex is a dmosi semaphore plus owner and count, and every thread carries a small control block. The timed variants (`pthread_mutex_timedlock`, `pthread_cond_timedwait`) wait for `<time.h>`; `pthread_key_*` is not here yet.
 
 ### Adding a group
 

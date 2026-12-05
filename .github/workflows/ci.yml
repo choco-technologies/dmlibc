@@ -38,5 +38,7 @@ jobs:
       - name: Run tests with dmod_loader
         run: |
           export DMOD_DMF_DIR=$(pwd)/build/dmf
-          dmf-get install -d ${DMOD_DMF_DIR}/test_dmlibc-local.dmd -y
+          # --ignore-missing: a group needs another one of this repo (pthread_cond needs pthread_mutex), which the
+          # local .dmd lists as well but which dmf-get may not have installed yet when it looks for it in the registry.
+          dmf-get install -d ${DMOD_DMF_DIR}/test_dmlibc-local.dmd -y --ignore-missing
           dmod_loader build/dmf/test_dmlibc.dmf
