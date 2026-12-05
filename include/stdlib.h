@@ -13,8 +13,9 @@
  * Differences from a hosted libc worth knowing:
  *  - There is no errno yet: the strto* functions clamp to the limits of the type on overflow
  *    and the allocation functions return NULL, without any error number.
- *  - atexit() handlers belong to the process that registered them (up to 32 in all) and run
- *    when that process calls exit(). abort() is exit(134).
+ *  - atexit() registers a process exit callback of dmosi: the handlers run, the last registered
+ *    first, when the process ends - by exit(), by returning from main or when it is killed - and
+ *    before its module is unloaded. So _Exit() and abort() (exit(134)) run them too.
  *  - Memory is the SAL's, tagged with the module that called malloc() (they are macros, see
  *    below), so what a module leaves is reclaimed with it. aligned_alloc() and posix_memalign() memory is freed with free().
  *  - rand() and arc4random() draw from the hardware generator when the board has one (the

@@ -10,6 +10,17 @@ static int compare_ints(const void* a, const void* b)
     return (x > y) - (x < y);
 }
 
+static void at_exit_handler(void)
+{
+    Dmod_Printf("atexit handler ran\n");
+}
+
+DMOD_TEST_STEP(atexit_registers)
+{
+    DMOD_TEST_EXPECT_TRUE(atexit(at_exit_handler) == 0);
+    DMOD_TEST_EXPECT_TRUE(atexit(NULL) != 0);
+}
+
 DMOD_TEST_STEP(memory_functions)
 {
     unsigned char* zeroed = calloc(16, 1);
