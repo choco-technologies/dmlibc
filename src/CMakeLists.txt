@@ -55,6 +55,8 @@ dmlibc_group(dmlibc_stdlib_float  stdlib/float.c)
 dmlibc_group(dmlibc_stdlib_algo   stdlib/algo.c)
 dmod_link_modules(dmlibc_stdlib_algo dmosi)
 
+dmlibc_group(dmlibc_ctype         ctype/ctype.c)
+
 dmlibc_group(dmlibc_string_mem    string/mem.c)
 dmlibc_group(dmlibc_string        string/string.c)
 dmlibc_group(dmlibc_string_search string/search.c)
