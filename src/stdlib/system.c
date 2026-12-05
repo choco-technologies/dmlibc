@@ -13,10 +13,6 @@
 /* The shell as a process of its own, when there is not enough stack to run it in the caller's thread. */
 static int spawn_and_wait ( const char* shell, int argc, char** argv )
 {
-    if (!Dmod_IsFunctionConnected((void*)Dmod_SpawnModule))
-    {
-        return -ENOMEM;
-    }
     int pid = Dmod_SpawnModule(shell, argc, argv, NULL);
     if (pid < 0)
     {
