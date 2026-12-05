@@ -4,9 +4,9 @@
  */
 #define DMOD_ENABLE_REGISTRATION ON
 #include "dmod.h"
+#include "dmosi.h"
 #include "stdlib.h"
 
-#define MAX_EXIT_HANDLERS   32
 
 /* ---------------------------------------------------------------------------
  *  Memory
@@ -99,86 +99,43 @@ int unsetenv ( const char* name )
 /* ---------------------------------------------------------------------------
  *  The end of a process
  *
- *  The module is one for the whole system, so a handler is kept with the process
- *  that registered it, and only that process runs it.
+ *  atexit() is a process exit callback of dmosi: it is run, the last registered first, when the
+ *  process ends - by exit(), by returning from main, or when it is killed - and before the
+ *  system unloads the module that registered it.
  * ------------------------------------------------------------------------- */
 
-typedef void (*exit_handler_t)(void);
-
-static struct
+static void run_exit_handler ( dmosi_process_t process, int status, void* arg )
 {
-    Dmod_Pid_t     pid;
-    exit_handler_t function;
-} g_handlers[MAX_EXIT_HANDLERS];
-static int g_handlers_lock = 0;
-
-static void handlers_lock(void)
-{
-    while (__atomic_exchange_n(&g_handlers_lock, 1, __ATOMIC_ACQUIRE) != 0)
-    {
-        Dmod_ThreadSleep(1);
-    }
-}
-
-static void handlers_unlock(void)
-{
-    __atomic_store_n(&g_handlers_lock, 0, __ATOMIC_RELEASE);
+    (void)process;
+    (void)status;
+    void (*function)(void) = (void (*)(void))(uintptr_t)arg;
+    function();
 }
 
 int atexit ( void (*function)(void) )
 {
-    if (function == NULL)
+    dmosi_process_t process = dmosi_process_current();
+    if (function == NULL || process == NULL)
     {
         return -1;
     }
-    Dmod_Pid_t pid = Dmod_GetCurrentPid();
-    int result = -1;
-    handlers_lock();
-    for (int i = 0; i < MAX_EXIT_HANDLERS && result != 0; i++)
-    {
-        if (g_handlers[i].function == NULL)
-        {
-            g_handlers[i].pid = pid;
-            g_handlers[i].function = function;
-            result = 0;
-        }
-    }
-    handlers_unlock();
-    return result;
+    return dmosi_process_register_exit_callback(process, run_exit_handler, (void*)(uintptr_t)function) != NULL ? 0 : -1;
 }
 
-void _Exit ( int status )
+void exit ( int status )
 {
     Dmod_Exit(status);
     __builtin_trap();       /* Dmod_Exit() does not return */
 }
 
-void exit ( int status )
+void _Exit ( int status )
 {
-    Dmod_Pid_t pid = Dmod_GetCurrentPid();
-    /* The last registered runs first. A handler can register another one, so look again each time. */
-    for (int i = MAX_EXIT_HANDLERS - 1; i >= 0; i--)
-    {
-        exit_handler_t function = NULL;
-        handlers_lock();
-        if (g_handlers[i].function != NULL && g_handlers[i].pid == pid)
-        {
-            function = g_handlers[i].function;
-            g_handlers[i].function = NULL;
-        }
-        handlers_unlock();
-        if (function != NULL)
-        {
-            function();
-            i = MAX_EXIT_HANDLERS;      /* start over: the handler may have added some */
-        }
-    }
-    _Exit(status);
+    exit(status);           /* the exit callbacks run for every process that ends */
 }
 
 void abort ( void )
 {
-    _Exit(134);                 /* 128 + SIGABRT, as the shells report it */
+    exit(134);              /* 128 + SIGABRT, as the shells report it */
 }
 
 /* ---------------------------------------------------------------------------

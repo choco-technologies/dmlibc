@@ -51,7 +51,8 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 
 `malloc`, `calloc`, `realloc`, `aligned_alloc`, `posix_memalign` (macros of `<stdlib.h>` over `_malloc`, `_calloc`, `_realloc`, `_aligned_alloc`, `_posix_memalign`, which take the allocator as the last argument: the macros pass `DMOD_CURRENT_ALLOCATOR` of the caller, so the memory belongs to the calling module), `free`, `getenv`, `setenv`, `unsetenv`,
 `atexit`, `exit`, `_Exit`, `abort`, `abs`, `labs`, `llabs`, `div`, `ldiv`, `lldiv`.
-`atexit` handlers are kept per process (32 in all). No errno yet.
+`atexit` is a process exit callback of dmosi (`dmosi_process_register_exit_callback`): the handlers run, the last registered first,
+when the process ends, however it ends - `_Exit` and `abort` do not skip them. No errno yet.
 
 ## dmlibc_stdlib_conv (`<stdlib.h>`)
 
