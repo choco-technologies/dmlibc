@@ -3,6 +3,26 @@
 #include "stdlib.h"
 #include "string.h"
 
+/* The compiler itself calls memcpy and memset for these: dmod's, linked into the module. */
+struct big { char text[200]; int numbers[20]; };
+
+static struct big make_big(char fill)
+{
+    struct big value;
+    memset(&value, fill, sizeof(value));
+    return value;
+}
+
+DMOD_TEST_STEP(compiler_generated_calls)
+{
+    struct big a = make_big('x');
+    struct big b = a;
+    struct big c = {0};
+    DMOD_TEST_EXPECT_EQ(memcmp(&a, &b, sizeof(a)), 0);
+    DMOD_TEST_EXPECT_TRUE(memcmp(&a, &c, sizeof(a)) != 0);
+    DMOD_TEST_EXPECT_TRUE(memchr(&b, 'x', sizeof(b)) == &b);    /* memchr is dmlibc's */
+}
+
 DMOD_TEST_STEP(memory_functions)
 {
     uint8_t source[64];
