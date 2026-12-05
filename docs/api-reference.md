@@ -64,3 +64,17 @@ The wall clock is dmutc (fails while no RTC source is bound), the monotonic one 
 ## dmlibc_stdlib_algo (`<stdlib.h>`)
 
 `rand`, `srand`, `rand_r` (xorshift32), `qsort` (heapsort), `bsearch`.
+
+## dmlibc_string_mem (`<string.h>`)
+
+`memcpy`, `memmove`, `memset`, `memcmp`, `memchr`, `memrchr`. Words are moved when the pointers are aligned.
+
+## dmlibc_string (`<string.h>`)
+
+`strlen`, `strnlen`, `strcmp`, `strncmp`, `strcoll`, `strcpy`, `strncpy`, `stpcpy`, `strlcpy`, `strcat`, `strncat`, `strlcat`,
+`strchr`, `strrchr`, `strdup` (`Dmod_StrDup`), `strndup`.
+
+## dmlibc_string_search (`<string.h>`)
+
+`strstr`, `strcasestr`, `strspn`, `strcspn`, `strpbrk`, `strtok_r`, `strtok` (one position for the whole system), `strsep`,
+`strcasecmp`, `strncasecmp`.

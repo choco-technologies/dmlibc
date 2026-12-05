@@ -36,10 +36,13 @@ then lists just `dmlibc_stdio_fmt` (and what that one needs).
 | `dmlibc_stdlib_conv` | `stdlib.h` | `atoi`, `strtol`, `strtoul`, `strtoll`, `strtoull` | 2.6 kB |
 | `dmlibc_stdlib_float` | `stdlib.h` | `atof`, `strtod`, `strtof`, `strtold` | 3.9 kB |
 | `dmlibc_stdlib_algo` | `stdlib.h` | `rand`/`srand`, `qsort`, `bsearch` | 1.2 kB |
+| `dmlibc_string_mem` | `string.h` | `memcpy`, `memmove`, `memset`, `memcmp`, `memchr`, `memrchr` | 1.0 kB |
+| `dmlibc_string` | `string.h` | `strlen`, `strcmp`, `strcpy`, `strcat`, `strchr`, `strdup`, `strlcpy`, ... | 2.1 kB |
+| `dmlibc_string_search` | `string.h` | `strstr`, `strspn`, `strcspn`, `strpbrk`, `strtok(_r)`, `strsep`, `strcasecmp` | 1.7 kB |
 
 Nothing is re-implemented: a `FILE*` is the DMOD file handle, the modules give SAL and dmvfs (`feof`, `ferror`, `fflush`) the names of libc. `dmlibc_stdio` needs `dmvfs`, which is a system module, so `dmod_loader` on x86 cannot run it; the smoke test covers `fmt` and `scan`.
 
-What differs from a hosted libc is described at the top of each header (`include/stdio.h`, `include/pthread.h`, `include/time.h`, `include/stdlib.h`).
+What differs from a hosted libc is described at the top of each header (`include/stdio.h`, `include/pthread.h`, `include/time.h`, `include/stdlib.h`, `include/string.h`).
 
 `pthread` is built on dmosi: threads and semaphores. dmosi has no trylock, return values, detach or thread-specific data, so a mutex is a dmosi semaphore plus owner and count, and every thread carries a small control block. The timed variants (`pthread_mutex_timedlock`, `pthread_cond_timedwait`) are next, now that `<time.h>` exists; `pthread_key_*` is not here yet.
 

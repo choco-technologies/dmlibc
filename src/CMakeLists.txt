@@ -46,3 +46,11 @@ dmlibc_group(dmlibc_stdlib        stdlib/stdlib.c)
 dmlibc_group(dmlibc_stdlib_conv   stdlib/conv.c)
 dmlibc_group(dmlibc_stdlib_float  stdlib/float.c)
 dmlibc_group(dmlibc_stdlib_algo   stdlib/algo.c)
+
+dmlibc_group(dmlibc_string_mem    string/mem.c)
+dmlibc_group(dmlibc_string        string/string.c)
+dmlibc_group(dmlibc_string_search string/search.c)
+# These define memcpy, strlen & co: the compiler must not replace their loops by calls of themselves.
+foreach(group dmlibc_string_mem dmlibc_string dmlibc_string_search)
+    target_compile_options(${group} PRIVATE -fno-builtin -fno-tree-loop-distribute-patterns)
+endforeach()
