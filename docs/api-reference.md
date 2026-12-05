@@ -18,3 +18,20 @@ Formatting is done by the SAL (`Dmod_VFPrintf`, `Dmod_VSnPrintf`).
 ## dmlibc_stdio_scan (`<stdio.h>`)
 
 `scanf`, `sscanf`, `vscanf`, `vsscanf` - the SAL scanner (`Dmod_Vsscanf`, `Dmod_Vscanf`), strings and stdin only.
+
+## dmlibc_pthread (`<pthread.h>`, `<sched.h>`)
+
+`pthread_attr_init/destroy/setstacksize/getstacksize/setdetachstate/getdetachstate/setschedparam/getschedparam`,
+`pthread_create`, `pthread_join`, `pthread_detach`, `pthread_self`, `pthread_equal`, `pthread_exit`, `sched_yield`.
+Functions return the error number and do not touch errno.
+
+## dmlibc_pthread_mutex (`<pthread.h>`)
+
+`pthread_mutexattr_init/destroy/settype/gettype`, `pthread_mutex_init/destroy/lock/trylock/unlock`, `pthread_once`.
+Static initialisers (`PTHREAD_MUTEX_INITIALIZER`, `PTHREAD_ONCE_INIT`) work.
+
+## dmlibc_pthread_cond (`<pthread.h>`)
+
+`pthread_condattr_init/destroy`, `pthread_cond_init/destroy/wait/signal/broadcast`,
+`pthread_rwlock_init/destroy/rdlock/tryrdlock/wrlock/trywrlock/unlock`,
+`pthread_barrier_init/destroy/wait`.
